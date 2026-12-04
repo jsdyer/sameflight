@@ -308,3 +308,19 @@ footer {
 .scroll{overflow:auto}
 .scroll table{min-width:43rem}
 .scroll td:last-child a{font-family:inherit}
+#examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+#examples[hidden]{display:none}
+#examples a{padding:1rem;background:#fff;border:1px solid var(--line);border-radius:.4rem;text-decoration:none;line-height:1.45}
+#examples strong{display:block;text-decoration:underline;margin-bottom:.4rem}
+#examples a:hover{background:#dff4ec}
+#result,#lookup-title{scroll-margin-top:.8rem}
+.answer{background:white;padding:1rem clamp(1rem,3vw,2.5rem);border:1px solid var(--line);border-top:0;border-radius:0 0 .5rem .5rem}
+.answer .eyebrow{font-size:.85rem;font-weight:700;color:var(--teal)}
+.answer h3{font-size:clamp(1.4rem,3vw,2rem);margin:.45rem 0}
+.answer p,.decision-item p{max-width:76ch;line-height:1.5;margin:.45rem 0}
+.decisions article{background:white;border:1px solid var(--line);border-radius:.35rem;padding:1rem;margin:.6rem 0;overflow-wrap:anywhere}
+.decisions h4{margin:0 0 .75rem}
+.decision-item+.decision-item{border-top:1px solid var(--line);padding-top:.7rem;margin-top:.7rem}
+.decision-item p{font-size:.93rem}
+.repeat{color:#345e56}
+@media(max-width:640px){#examples{grid-template-columns:1fr;gap:.45rem}#examples a{padding:.65rem;font-size:.9rem}#examples strong{margin:0}.lead h1{font-size:clamp(2.75rem,14vw,3.6rem)}}

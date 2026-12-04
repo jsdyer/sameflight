@@ -4,8 +4,8 @@ import {
   official,
   summarize,
   match,
-  statements,
-} from "./model.mjs?v=archive";
+  statements, outcomeSummary, outcomeLabel, controlLabel,
+} from "./model.mjs?v=outcomes";
 const $ = (id) => document.getElementById(id);
 const node = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -40,6 +40,7 @@ const params=new URLSearchParams(location.search);
 const details=new Map();
 const number=n=>n.toLocaleString("en-CA");
 let offset=0,revision=0;
+let jump=Boolean(key && key!=="import");
 function controls(initial=false) {
   const years=[...new Set(current.departures.map(f=>f.date.slice(0,4)))].sort().reverse();
   $("year").replaceChildren(choice("","All years"),...years.map(y=>choice(y,y)));
@@ -52,6 +53,7 @@ function controls(initial=false) {
     "Showing your local export. Dates and results below apply only to this file.";
   const yearsShown=years.slice(0,2).map(y=>y+" · "+number(current.departures.filter(f=>f.date.startsWith(y)).length)+" departures");
   $("recent-years").textContent=yearsShown.join("   /   ");
+  $("examples").hidden=current!==snapshot;
   $("limits").hidden=current!==snapshot;
   $("limits").textContent=current===snapshot ?
     number(current.skipped)+" source rows were excluded by the public status, identifier, route and date checks. A missing flight may have no published decision yet. These counts cannot establish an airline’s complaint rate or predict an individual outcome." : "";
@@ -91,19 +93,24 @@ function list(pageChange=false) {
     number(current.orders)+" order rows overall.";
   render();
 }
+for(const a of $("examples").querySelectorAll("a")) a.addEventListener("click",event=>{
+  if(current===snapshot && current && a.hash===location.hash){
+    event.preventDefault();jump=true;issue=statement=$("search").value="";controls();list();
+  }
+});
 for(const id of ["scope","sort","year"]) $(id).onchange=()=>{key=issue=statement="";list();};
 for(const id of ["newest","several","recent"]) $(id).onclick=()=>{
   if(!current)return;
   $("year").value=$("search").value="";
   $("scope").value=id==="several"?"multiple":"all";
   $("sort").value=id==="recent"?"last":"date";
-  key=issue=statement="";list();
+  jump=true;key=issue=statement="";list();
 };
 $("prev").onclick=()=>{offset-=100;key=issue=statement="";list(true);};
 $("next").onclick=()=>{offset+=100;key=issue=statement="";list(true);};
 window.addEventListener("hashchange",()=>{
   if(current!==snapshot||!current||!snapshot.departures.some(f=>f.key===initialKey()))return;
-  key=initialKey();issue=statement=$("search").value="";controls();list();
+  jump=true;key=initialKey();issue=statement=$("search").value="";controls();list();
 });
 if(location.hash==="#import") $("import").open=true;
 document.querySelector('a[href="#import"]').onclick=()=>{$("import").open=true;};
@@ -116,6 +123,43 @@ function filterControl(name, id, values, selected, cb) {
   select.onchange = () => cb(select.value);
   label.append(select);
   return label;
+}
+function decisionCards(f) {
+  const section=node("section",undefined,"decisions");
+  section.tabIndex=-1;
+  const matches=f.cases.filter(c=>c.items.some(r=>(!issue||issue===r.issue)&&(!statement||statement===r.statement)));
+  section.append(node("h3","What each decision says"),
+    node("p",issue||statement
+      ? "These decisions match the filters. Each card keeps all outcomes for this departure so a partial dismissal stays visible."
+      : "Each number links to the agency’s public table. Several rows can belong to one decision.","meta"));
+  const cards=node("div");
+  const more=node("button","Show more decisions");
+  let shown=0;
+  function add(){
+    for(const c of matches.slice(shown,shown+25)){
+      const card=node("article");
+      const url=new URL(official("",""));
+      url.searchParams.set("decisionNumber",c.id);
+      const heading=node("h4");
+      heading.append(link(c.id+" ↗",url.href));
+      card.append(heading);
+      for(const r of c.items){
+        const line=node("div",undefined,"decision-item");
+        line.append(node("strong",outcomeLabel(r.statement)),
+          node("p",r.issue+" · Completed "+date(r.date)));
+        if(r.control) line.append(node("p","Agency classification · "+controlLabel(r.control)));
+        if(r.rows>1) line.append(node("p",r.rows+" source rows share these details. The table does not explain the repetition.","repeat"));
+        card.append(line);
+      }
+      cards.append(card);
+      shown++;
+    }
+    more.hidden=shown>=matches.length;
+  }
+  more.onclick=add;
+  add();
+  section.append(cards,more);
+  return section;
 }
 async function render() {
   const turn=++revision;
@@ -136,7 +180,7 @@ async function render() {
     const month=f.date.slice(0,7);
     if(!details.has(month)){
       out.append(node("p","Loading the selected departure…"));
-      details.set(month,fetch("./departures/"+month+".json?v="+snapshot.sha256.slice(0,12)).then(r=>{
+      details.set(month,fetch("./departures/"+month+".json?v=outcomes-"+snapshot.sha256.slice(0,12)).then(r=>{
         if(!r.ok) throw Error("Missing month");
         return r.json();
       }).catch(e=>{details.delete(month);throw e;}));
@@ -145,7 +189,7 @@ async function render() {
       const data=await details.get(month);
       if(turn!==revision)return;
       f={...f,...data[key]};
-      if(!f.issues)throw Error("Missing departure");
+      if(!f.issues || !f.cases)throw Error("Missing departure");
       out.replaceChildren();
     } catch {
       if(turn===revision)out.replaceChildren(node("p","The detail file could not load."),link("Open the CTA results",official(f.flight,f.date)));
@@ -183,6 +227,11 @@ async function render() {
       "cities",
     ),
   );
+  const summary=outcomeSummary(f.cases);
+  const answer=node("section",undefined,"answer");
+  answer.append(node("p","Outcome across all decisions for this departure","eyebrow"),
+    node("h3",summary.headline),...summary.notes.map(text=>node("p",text)),
+    node("p","The table does not explain the full reasons for each outcome, give award amounts or confirm payment. Decision counts do not tell us how many passengers were involved.","meta"));
   const filters = node("div", undefined, "searchline controls");
   filters.append(
     filterControl(
@@ -197,10 +246,10 @@ async function render() {
       },
     ),
     filterControl(
-      "Order statement",
+      "Outcome",
       "statement",
       [
-        ["", "All order statements"],
+        ["", "All outcomes"],
         ...slice.statements.map((t) => [
           t.statement,
           statements[t.statement] || t.statement,
@@ -215,8 +264,8 @@ async function render() {
   );
   const counts = node("div", undefined, "counts");
   for (const [v, t] of [
-    [sums.decisions, "Distinct decisions"],
-    [sums.orders, "Published order rows"],
+    [sums.decisions, sums.decisions===1 ? "Matching decision" : "Matching decisions"],
+    [sums.orders, sums.orders===1 ? "Source row" : "Source rows"],
   ]) {
     const cell = node("div");
     cell.append(node("strong", String(v)), node("span", t));
@@ -224,7 +273,7 @@ async function render() {
   }
   const table = node("table"),
     head = table.createTHead().insertRow();
-  for (const t of ["Order statement", "Decisions", "Order rows", "Example"])
+  for (const t of ["Outcome", "Decisions", "Source rows"])
     head.append(node("th", t));
   const body = table.createTBody();
   for (const r of selected ? [selected] : slice.statements) {
@@ -232,20 +281,28 @@ async function render() {
     tr.insertCell().textContent = statements[r.statement] || r.statement;
     tr.insertCell().textContent = r.decisions;
     tr.insertCell().textContent = r.orders;
-    const url = new URL(official("", ""));
-    url.searchParams.set("decisionNumber", r.example);
-    const citation = link(r.example, url.href);
-    citation.setAttribute("aria-label", "Official decision " + r.example);
-    tr.insertCell().append(citation);
   }
   const refs = node("div", undefined, "refs");
   refs.append(
     link("Official filtered results", official(f.flight, f.date)),
     link("CTA JSON for this flight", official(f.flight, f.date, true)),
   );
+  const showCases=node("button","Read the decisions ↓");
+  showCases.onclick=()=>{
+    const target=out.querySelector(".decisions");
+    target.focus({preventScroll:true});
+    target.scrollIntoView();
+  };
+  answer.append(showCases);
+  const another=link("Choose another flight","#lookup-title");
+  another.onclick=e=>{e.preventDefault();$("lookup-title").focus();$("lookup-title").scrollIntoView();};
+  refs.append(another);
   if(current===snapshot) refs.prepend(link("Link to this departure","./#"+encodeURIComponent(key)));
   out.append(
     board,
+    answer,
+    refs,
+    node("h3","Filter the published entries"),
     filters,
     counts,
     table,
@@ -258,8 +315,13 @@ async function render() {
         ". A decision can appear on more than one line.",
       "meta",
     ),
-    refs,
+    decisionCards(f),
   );
+  if(jump){
+    jump=false;
+    out.focus({preventScroll:true});
+    out.scrollIntoView();
+  }
 }
 $("search").oninput = () => {
   key=issue=statement=""; list();
@@ -323,11 +385,12 @@ $("reset").onclick = () => {
   controls();list();
 };
 try {
-  const response = await fetch("./departures.json?v=archive",{cache:"no-cache"});
+  const response = await fetch("./departures.json?v=outcomes",{cache:"no-cache"});
   if (!response.ok) throw Error();
   snapshot = await response.json();
   if (!current) {
     current = snapshot;
+    key=initialKey();jump=Boolean(key && key!=="import");
     controls(true);list();
   }
 } catch {

@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="{{DESCRIPTION}}" />
-    <title>Air Passenger Decisions by Flight · CoolCode</title>
+    <title>Flight complaint outcomes, dismissals and compensation · Same Flight</title>
     <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs?v=archive"></script>
+    <script type="module" src="./app.mjs?v=outcomes"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/sameflight/">
 </head>
@@ -19,14 +19,18 @@
       <div class="lead">
         <h1>{{TITLE}}</h1>
         <p>
-          What did the Canadian Transportation Agency decide about complaints
-          from the same departure?
+          See whether the Canadian Transportation Agency dismissed a complaint, ordered payment or did both on the same departure.
         </p>
       </div>
     </header>
     <main>
       <section class="lookup" aria-labelledby="lookup-title">
-        <h2 id="lookup-title">Find a departure</h2>
+        <h2 id="lookup-title" tabindex="-1">What happened to the complaints?</h2>
+        <div id="examples">
+          <a href="#AC-AC186-2025-05-01-YVR-YYZ"><strong>Three dismissals, four rows</strong>Air Canada AC186 · Vancouver to Toronto · May 1, 2025</a>
+          <a href="#WS-WS1877-2024-01-27-OGG-YVR"><strong>A payment order and a dismissal together</strong>WestJet WS1877 · Kahului to Vancouver · January 27, 2024</a>
+          <a href="#F8-F81100-2024-01-27-YUL-FLL"><strong>Different outcomes on one flight</strong>Flair F81100 · Montréal to Fort Lauderdale · January 27, 2024</a>
+        </div>
         <p id="dates"></p><p id="recent-years"></p>
         <p><a href="./departures/">Browse by departure year</a> · <a href="#import">Look up another flight at the CTA</a></p>
         <div class="quick"><button type="button" id="newest">Newest reported flight</button><button type="button" id="several">Newest with multiple decisions</button><button type="button" id="recent">Latest completed decision</button></div>
@@ -50,7 +54,7 @@
         </p>
       </section>
       <section
-        id="result"
+        id="result" tabindex="-1"
         aria-label="Departure comparison"
         aria-live="polite"
       ></section>
@@ -105,12 +109,12 @@
         <p>
           Each decision number counts once within a departure and filter. A
           decision can cover several issues or remedies, producing several order
-          rows. A dismissal is an order statement in the source. The summaries
+          rows. Repeated rows sometimes carry the same public details. A dismissal means the agency did not grant the item shown. Another item in that decision may still have a payment order. The summaries
           do not identify passenger-specific circumstances behind different
           outcomes.
         </p>
         <p>
-          Departures are grouped by the carrier, flight number, ticket date and
+          Departures are grouped by the carrier, flight number, flight date and
           airport pair reported by the CTA. Routes with different airport codes
           appear separately. The flight date is the date reported to the agency.
           The completion date records when a decision was completed. The CTA

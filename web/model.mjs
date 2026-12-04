@@ -140,6 +140,7 @@ export function summarize(data) {
       ...fields,
       first: completeDates[0] || null,
       last: completeDates.at(-1) || null,
+      cases: casesFor(rows),
       all: breakdown(rows),
       issues: [
         ...group(rows, (r) => r.issueTier1En || "Unspecified issue"),
@@ -174,4 +175,80 @@ export function match(f, input) {
   return norm(input.trim())
     .split(/\s+/)
     .every((word) => text.includes(word));
+}
+
+// Keep public outcomes together by decision. Identical displayed rows retain
+// their frequency because the CTA may distinguish them in an unpublished field.
+function casesFor(rows) {
+  return [...group(rows, r => r.decisionNumber)].map(([id, entries]) => {
+    const facts = entries.map(r => ({
+      date: validDate(r.completeDateString) ? r.completeDateString : null,
+      issue: r.issueTier1En || "Unspecified issue",
+      statement: r.orderStatementEn || "Unspecified statement",
+      control: r.carrierControlEn || "",
+    }));
+    const items = [...group(facts, fact => JSON.stringify(fact)).values()]
+      .map(matches => ({...matches[0], rows:matches.length}));
+    return {id, items};
+  }).sort((a,b) => a.id.localeCompare(b.id));
+}
+
+const remedies = new Map([
+  ["Order to compensate for inconvenience", "compensation for inconvenience"],
+  ["Order to compensate for expenses", "reimbursement of expenses"],
+  ["Order to refund", "a refund"],
+]);
+export const outcomeLabel = statement => remedies.has(statement)
+  ? "The agency ordered " + remedies.get(statement)
+  : statement === "Dismissed" ? "Dismissed" : statement;
+export function controlLabel(value) {
+  if (value === "Within Carrier's Control but required for safety")
+    return "within the airline’s control but required for safety";
+  if (value === "Within carrier's control") return "within the airline’s control";
+  if (value === "Outside of carrier's control") return "outside the airline’s control";
+  return value;
+}
+
+export function outcomeSummary(cases) {
+  let onlyDismissed=0, ordered=0, mixed=0, other=0;
+  const controls=new Set(), repeated=[], categories=new Map();
+  for (const {id,items} of cases) {
+    const results=new Set(items.map(item=>item.statement));
+    const hasOrder=[...results].some(s=>remedies.has(s));
+    if (hasOrder) {
+      ordered++;
+      if (results.has("Dismissed")) mixed++;
+    } else if (results.size===1 && results.has("Dismissed")) onlyDismissed++;
+    else other++;
+    for (const result of results) if (remedies.has(result))
+      categories.set(result,(categories.get(result)||0)+1);
+    for (const item of items) {
+      controls.add(item.control);
+      if (item.rows>1) repeated.push({id,rows:item.rows});
+    }
+  }
+  const n=cases.length;
+  const headline=onlyDismissed===n
+    ? (n===1 ? "The only outcome shown is dismissal." : "All "+n+" decisions show only dismissals.")
+    : ordered ? (n===1 ? "The agency ordered a remedy." : "The agency ordered a remedy in "+ordered+" of "+n+" decisions.")
+    : "See the published outcomes below.";
+  const notes=[];
+  if (onlyDismissed===n)
+    notes.push("No compensation, expense reimbursement or refund was ordered in the published entries for this departure.");
+  if (ordered) {
+    for (const [result,count] of categories)
+      notes.push("The agency ordered "+remedies.get(result)+" in "+count+" decision"+(count===1?"":"s")+".");
+    if (mixed) notes.push(mixed+" of the decisions with a remedy also "+(mixed===1?"includes":"include")+" a dismissal.");
+    if (onlyDismissed) notes.push(onlyDismissed+" decision"+(onlyDismissed===1?" shows":"s show")+" only a dismissal.");
+  }
+  if (other) notes.push("Some statements fall outside the usual outcome categories. Read each decision below.");
+  if (controls.size===1 && !controls.has(""))
+    notes.push("The agency classified the disruption as "+controlLabel([...controls][0])+".");
+  if (repeated.length===1)
+    notes.push("Decision "+repeated[0].id+" has "+repeated[0].rows+" rows with the same published issue, outcome, classification and completion date. They count as one decision.");
+  else if (repeated.length)
+    notes.push("Some decisions have repeated rows with the same published details. Each decision number counts once.");
+  const rows=cases.reduce((sum,c)=>sum+c.items.reduce((subtotal,r)=>subtotal+r.rows,0),0);
+  if (rows>n) notes.push("The table lists "+rows+" rows for "+n+" distinct decision number"+(n===1?"":"s")+".");
+  return {headline,notes,onlyDismissed,ordered,mixed,other};
 }

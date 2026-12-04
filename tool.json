@@ -1,7 +1,7 @@
 {
   "id": "sameflight",
   "title": "Same Flight",
-  "description": "Search Canadian air complaint decisions by flight, route and year. Compare orders on the same departure and see when decisions were completed.",
+  "description": "See what happened to air travel complaints on the same flight. Compare dismissals, compensation, expense reimbursement and refund orders by decision number.",
   "category": "explorers",
   "tags": [
     "airlines",

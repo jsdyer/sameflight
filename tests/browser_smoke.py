@@ -36,10 +36,19 @@ def main():
                 page.click("#several")
                 page.wait_for_selector(".counts strong")
                 assert int(page.locator(".counts strong").first.inner_text())>1
+                assert "All 3 decisions show only dismissals" in page.inner_text(".answer")
+                assert "501576-CO-2026 has 2 rows" in page.inner_text(".answer")
+                assert page.locator(".decisions article").count()==3
+                page.locator(".answer button").click()
+                assert "decisionNumber=" in page.locator(".decisions a").first.get_attribute("href")
                 page.select_option("#scope","all")
                 page.locator("#search").fill("WS1877 2024-01-27")
                 page.wait_for_selector(".counts strong")
                 assert [n.inner_text() for n in page.locator(".counts strong").all()] == ["7","13"]
+                assert "7 of 7 decisions" in page.inner_text(".answer")
+                page.select_option("#statement","Dismissed")
+                assert page.locator(".decisions article").count()==3
+                assert "compensation for inconvenience" in page.inner_text(".decisions")
                 page.locator("#issue").select_option("Ticket, Reservation and Loyalty Program")
                 assert [n.inner_text() for n in page.locator(".counts strong").all()] == ["1","1"]
                 page.locator("#search").fill("nonesuch")
@@ -67,6 +76,14 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.set_viewport_size({"width":320,"height":800})
+                page.locator("#examples a").first.click()
+                page.wait_for_selector(".answer:has-text('All 3 decisions show only dismissals')")
+                assert "All 3 decisions show only dismissals" in page.inner_text(".answer")
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.reload()
+                page.wait_for_selector(".answer:has-text('All 3 decisions show only dismissals')")
+                page.screenshot(path=str(screenshots / "ac186.png"))
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, source data, interactive filters and mobile layout")

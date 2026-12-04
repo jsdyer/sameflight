@@ -60,3 +60,31 @@ test("Snapshot checks and source URL", () => {
     "true",
   );
 });
+
+import {outcomeSummary} from "../web/model.mjs";
+test("AC186 shows three dismissals, one repeated decision and the safety classification",()=>{
+  const f=curated.departures.find(f=>f.key==="AC-AC186-2025-05-01-YVR-YYZ");
+  assert.equal(f.cases.length,3);
+  const repeated=f.cases.find(c=>c.id==="501576-CO-2026");
+  assert.equal(repeated.items.length,1);
+  assert.equal(repeated.items[0].rows,2);
+  assert.equal(repeated.items[0].date,"2026-08-27");
+  const summary=outcomeSummary(f.cases);
+  assert.equal(summary.onlyDismissed,3);
+  assert.equal(summary.ordered,0);
+  assert.match(summary.notes.join(" "),/required for safety/);
+});
+test("mixed decisions count once and remain distinct from dismissal-only outcomes",()=>{
+  const f=curated.departures.find(f=>f.key==="WS-WS1877-2024-01-27-OGG-YVR");
+  const summary=outcomeSummary(f.cases);
+  assert.equal(summary.ordered,7);
+  assert.equal(summary.mixed,3);
+  assert.equal(summary.onlyDismissed,0);
+});
+test("unknown imported statements never become dismissals or awards",()=>{
+  const f=summarize({aaData:[{...row,orderStatementEn:"Other"}]}).departures[0];
+  const summary=outcomeSummary(f.cases);
+  assert.equal(summary.other,1);
+  assert.equal(summary.onlyDismissed+summary.ordered,0);
+  assert.doesNotMatch(summary.headline,/dismiss|payment|remedy/i);
+});

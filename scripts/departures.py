@@ -22,8 +22,13 @@ def publish(stage):
     index=[]
     for f in flights:
         years[f['date'][:4]].append(f)
-        shards[f['date'][:7]][f['key']]={'all':f['all'],'issues':f['issues']}
-        index.append({k:v for k,v in f.items() if k not in ('all','issues')} |
+        cases=f['cases']
+        ids={c['id'] for c in cases}
+        if (len(ids)!=len(cases) or len(ids)!=f['all']['decisions'] or
+            sum(item['rows'] for c in cases for item in c['items'])!=f['all']['orders']):
+            raise ValueError('Decision details do not reconcile for '+f['key'])
+        shards[f['date'][:7]][f['key']]={'all':f['all'],'issues':f['issues'],'cases':cases}
+        index.append({k:v for k,v in f.items() if k not in ('all','issues','cases')} |
                      {'count':f['all']['decisions'],'orders':f['all']['orders']})
     folder=stage/'departures'
     folder.mkdir()

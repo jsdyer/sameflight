@@ -5,8 +5,22 @@
 Search by carrier, flight number, airport, city or departure date. Compare distinct decisions with the individual order statements published for that departure. Filter by issue and remedy, and open an original decision number or the official table. The table includes dismissals as well as orders awarding compensation, reimbursement or a refund.
 
 <!-- coolcode:guide -->
-Start with the newest reported flight or the newest departure with several decisions. For example, Air Canada AC186 from Vancouver to Toronto on May 1, 2025 has three decisions and four order rows. Compare the flight date with the decision completion dates, then filter by issue or remedy.
+Open Air Canada AC186 from Vancouver to Toronto on May 1, 2025. All three decisions show dismissals. The agency lists one decision twice with the same public details, giving four rows. Try WestJet WS1877 to see how one decision can order payment and also dismiss an item.
 <!-- /coolcode:guide -->
+
+## What happened on AC186?
+
+The [departure summary](https://coolcode.ca/sameflight/#AC-AC186-2025-05-01-YVR-YYZ) and [agency results](https://portail-portal.otc-cta.gc.ca/en/listing-8514-decisions?flightNumber=AC186&flightDate=2025-05-01) show only dismissals for this departure. The table lists no order for compensation, expense reimbursement or a refund. It classifies the disruption as within the carrier’s control but required for safety. That classification alone does not explain each dismissal.
+
+| Decision | Completed | Published rows | Outcome shown |
+| --- | --- | ---: | --- |
+| 501577-CO-2026 | July 9, 2026 | 1 | Dismissed |
+| 490618-CO-2026 | August 27, 2026 | 1 | Dismissed |
+| 501576-CO-2026 | August 27, 2026 | 2 | Dismissed |
+
+The [filtered public export](https://portail-portal.otc-cta.gc.ca/api/CRO8514Rulings?flightNumber=AC186&flightDate=2025-05-01&ReturnAllData=true) repeats all public fields for 501576-CO-2026. It does not say why. The table cannot establish how many passengers were involved, the full reasons, amounts or whether money changed hands.
+
+Compare [WestJet WS1877](https://coolcode.ca/sameflight/#WS-WS1877-2024-01-27-OGG-YVR) for decisions that contain both a payment order and a dismissal. The headline always covers the whole departure. Filters narrow the counts and select matching decision cards. Each card retains all outcomes for that decision on this departure, including outcomes outside the filter.
 
 ## Coverage and dates
 
@@ -24,7 +38,7 @@ The importer reads the official JSON envelope (`aaData`) and checks the reported
 
 ## Source and reproduction
 
-Source: Canadian Transportation Agency, [Air travel complaint decisions and orders](https://portail-portal.otc-cta.gc.ca/en/listing-8514-decisions). Same Flight publishes its own factual counts and example decision numbers with links to the originals. Personal circumstances and award amounts are outside these summaries. Counts describe published records for the selected groups. The portal links the [Government of Canada terms and conditions](https://www.canada.ca/en/transparency/terms.html), which distinguish non-commercial reproduction and commercial redistribution. The complete agency file is not distributed here.
+Source: Canadian Transportation Agency, [Air travel complaint decisions and orders](https://portail-portal.otc-cta.gc.ca/en/listing-8514-decisions). Same Flight publishes its own factual counts and grouped summaries by public decision number with links to the originals. Personal circumstances and award amounts are outside these summaries. Counts describe published records for the selected groups. The portal links the [Government of Canada terms and conditions](https://www.canada.ca/en/transparency/terms.html), which distinguish non-commercial reproduction and commercial redistribution. The complete agency file is not distributed here. Each decision summary groups matching issue, order, carrier classification and completion date, retaining the number of source rows. Identical displayed fields can conceal distinctions absent from the public table. The build reconciles every departure’s decision and row totals.
 
 The default build is offline. For a new edition, verify the reporting dates on the agency page and run `node scripts/refresh.mjs 2023-09-30 2026-09-30` with the actual start and end. Alternatively append a saved unfiltered export path and its UTC retrieval date. Use Node 20 or later. The importer reconciles all three source totals, requires public status, usable identifiers and valid dates, excludes flights before powered aviation or after decision completion, trims outer flight-number whitespace and checks for substantial coverage loss. It records the source SHA-256 and replaces the compressed aggregate snapshot atomically. Keep the original export outside the repository.
 
