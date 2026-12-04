@@ -1,40 +1,32 @@
-// Run with Node 20+. Download the portal's official filtered JSON exports.
-import { readFile, writeFile, rename } from "node:fs/promises";
-import { official, summarize } from "../web/model.mjs";
-const dest = new URL("../web/departures.json", import.meta.url);
-const prior = JSON.parse(await readFile(dest, "utf8"));
-const keys = new Set(prior.departures.map((f) => f.key));
-const rows = [];
-const queries = new Set(
-  prior.departures.map((f) => official(f.flight, f.date, true)),
-);
-for (const url of queries) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-  if (!response.ok)
-    throw Error("CTA export returned " + response.status + " for " + url);
-  const json = await response.json();
-  if (
-    !Array.isArray(json.aaData) ||
-    Number(json.iTotalDisplayRecords) !== json.aaData.length
-  )
-    throw Error("Incomplete official export");
-  rows.push(...json.aaData.filter((r) => keys.has(r.flightInfoLong)));
+// The full agency export stays off the site. Retain factual group summaries only.
+import {readFile,writeFile,rename} from "node:fs/promises";
+import {gzipSync} from "node:zlib";
+import {createHash} from "node:crypto";
+import {official,summarize,validDate} from "../web/model.mjs";
+const [start,end,file,retrieved=new Date().toISOString().slice(0,10)]=process.argv.slice(2);
+if(![start,end,retrieved].every(validDate)||start>end||end>retrieved)
+  throw Error("Supply the reporting start and end shown by the CTA, optionally a saved JSON export and its retrieval date.");
+const source=official("","",true);
+let bytes;
+if(file) bytes=await readFile(file);
+else {
+  const response=await fetch(source,{signal:AbortSignal.timeout(600000)});
+  if(!response.ok) throw Error("CTA export failed "+response.status);
+  bytes=Buffer.from(await response.arrayBuffer());
 }
-const result = summarize({ aaData: rows });
-if (result.skipped || result.departures.length !== keys.size)
-  throw Error("Source coverage changed. Review the official table.");
-result.departures.sort(
-  (a, b) =>
-    prior.departures.findIndex((f) => f.key === a.key) -
-    prior.departures.findIndex((f) => f.key === b.key),
-);
-const next = new URL("departures.tmp.json", dest);
-await writeFile(
-  next,
-  JSON.stringify(
-    { retrieved: new Date().toISOString().slice(0, 10), ...result },
-    null,
-    2,
-  ) + "\n",
-);
-await rename(next, dest);
+const data=JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/,""));
+if(!Array.isArray(data.aaData)||!data.aaData.length||
+   ["iTotalRecords","iTotalDisplayRecords","iRecordsInThisList"].some(k=>Number(data[k])!==data.aaData.length))
+  throw Error("Expected a complete, unfiltered CTA export");
+const eligible=data.aaData.filter(r=>r.isPublic==="Y" && validDate(r.completeDateString)
+  && r.completeDateString>=start && r.completeDateString<=end && r.flightDateString>='1903-12-17' && r.flightDateString<=r.completeDateString);
+const result=summarize({aaData:eligible});
+result.skipped=data.aaData.length-result.orders;
+if(!result.departures.length || result.skipped>data.aaData.length*.1)
+  throw Error("Review unexpected coverage loss");
+result.departures.sort((a,b)=>b.date.localeCompare(a.date)||b.all.decisions-a.all.decisions||a.key.localeCompare(b.key));
+const payload={retrieved,start,end,source,sha256:createHash("sha256").update(bytes).digest("hex"),...result};
+const dest=new URL("../web/archive.json.gz",import.meta.url),temp=new URL("archive.tmp.gz",dest);
+await writeFile(temp,gzipSync(JSON.stringify(payload),{level:9}));
+await rename(temp,dest);
+console.log({groups:result.departures.length,decisions:result.decisions,orders:result.orders,skipped:result.skipped,latest:result.departures[0].key});

@@ -1,11 +1,12 @@
+import {gunzipSync} from "node:zlib";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { summarize, match, official } from "../web/model.mjs";
 const curated = JSON.parse(
-  readFileSync(new URL("../web/departures.json", import.meta.url)),
+  gunzipSync(readFileSync(new URL("../web/archive.json.gz", import.meta.url))),
 );
-const flight = curated.departures[0];
+const flight = curated.departures.find(f=>f.key==="F8-F81100-2024-01-27-YUL-FLL");
 const row = {
   flightInfoLong: flight.key,
   airlineCode: flight.carrier,
@@ -45,8 +46,11 @@ test("Rejects paginated or malformed downloads and reports omitted rows", () => 
   assert.equal(g.skipped, 2);
 });
 test("Snapshot checks and source URL", () => {
-  assert.equal(curated.decisions, 79);
-  assert.equal(curated.orders, 98);
+  assert.ok(curated.decisions>48000);
+  assert.equal(curated.orders,curated.departures.reduce((sum,f)=>sum+f.all.orders,0));
+  assert.ok(curated.departures[0].date>="2026-06-11");
+  assert.ok(curated.departures.every(f=>f.date<=f.first && f.first<=f.last && f.last<=curated.end));
+  assert.equal(curated.departures.find(f=>f.key==="AC-AC186-2025-05-01-YVR-YYZ").all.decisions,3);
   assert.equal(flight.all.decisions, 26);
   assert.ok(match(flight, "montreal fll"));
   assert.equal(

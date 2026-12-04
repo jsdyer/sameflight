@@ -1,5 +1,8 @@
 export const portal = "https://portail-portal.otc-cta.gc.ca";
 export const carriers = {
+  AC: "Air Canada", TS: "Air Transat", WG: "Sunwing", WO: "Swoop",
+  UA: "United Airlines", DL: "Delta Air Lines", BA: "British Airways",
+  AF: "Air France", LH: "Lufthansa", KL: "KLM", EK: "Emirates",
   F8: "Flair Airlines",
   WS: "WestJet",
   AA: "American Airlines",
@@ -7,7 +10,16 @@ export const carriers = {
   PD: "Porter Airlines",
 };
 export const airports = {
-  YUL: "Montréal",
+  YYB: "North Bay", YHZ: "Halifax", YYT: "St. John’s", YEG: "Edmonton", YWG: "Winnipeg",
+  YOW: "Ottawa", YQB: "Québec City", YYJ: "Victoria", YLW: "Kelowna",
+  YXE: "Saskatoon", YQR: "Regina", YQM: "Moncton",
+  YYG: "Charlottetown", YXX: "Abbotsford", YZF: "Yellowknife",
+  YXY: "Whitehorse", YFB: "Iqaluit", YXU: "London Ontario", YHM: "Hamilton",
+  LHR: "London Heathrow", LGW: "London Gatwick", CDG: "Paris", AMS: "Amsterdam",
+  FRA: "Frankfurt", LAX: "Los Angeles", SFO: "San Francisco", JFK: "New York",
+  LGA: "New York LaGuardia", EWR: "Newark", LAS: "Las Vegas", SEA: "Seattle",
+  MCO: "Orlando", ORD: "Chicago", HNL: "Honolulu", PVR: "Puerto Vallarta",
+  PUJ: "Punta Cana", YUL: "Montréal",
   FLL: "Fort Lauderdale",
   YVR: "Vancouver",
   OGG: "Kahului",
@@ -35,6 +47,10 @@ export function official(flight, date, download = false) {
   if (download) url.searchParams.set("ReturnAllData", "true");
   return url.href;
 }
+export function validDate(value) {
+  return typeof value==="string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
+}
 function dimensions(row) {
   const {
     flightInfoLong: key,
@@ -53,8 +69,10 @@ function dimensions(row) {
   if (!key.startsWith(prefix)) return null;
   const route = key.slice(prefix.length);
   if (!/^[A-Z]{3}-[A-Z]{3}$/.test(route)) return null;
+  if (!validDate(date)) return null;
   const [from, to] = route.split("-");
-  return { key, carrier, flight, date, from, to };
+  const cleanFlight=flight.trim();
+  return { key:[carrier,cleanFlight,date,from,to].join("-"), carrier, flight:cleanFlight, date, from, to };
 }
 function count(rows) {
   const decisions = new Set(rows.map((r) => r.decisionNumber));
@@ -116,7 +134,7 @@ export function summarize(data) {
   const departures = [...groups.values()].map(({ rows, ...fields }) => {
     const completeDates = rows
       .map((r) => r.completeDateString)
-      .filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+      .filter((d) => validDate(d))
       .sort();
     return {
       ...fields,

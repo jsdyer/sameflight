@@ -1,7 +1,7 @@
 {
   "id": "sameflight",
   "title": "Same Flight",
-  "description": "Compare the decisions and individual orders published about passengers on the same departure.",
+  "description": "Search Canadian air complaint decisions by flight, route and year. Compare orders on the same departure and see when decisions were completed.",
   "category": "explorers",
   "tags": [
     "airlines",
@@ -18,21 +18,34 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "CTA summaries cover nine departures on December 23, 2023 and January 27, 2024. Compare published decisions and orders, or import a filtered agency export locally.",
+    "detail": "The Canadian Transportation Agency updates its decisions table quarterly. Same Flight groups eligible rows from a dated export by departure and shows decision completion dates separately.",
     "probes": [
       {
-        "label": "Data retrieved",
-        "url": "https://coolcode.ca/sameflight/departures.json",
+        "label": "CTA export retrieved",
+        "url": "https://coolcode.ca/sameflight/status.json",
         "path": [
           "retrieved"
         ],
         "count_at": {
           "path": [
-            "departures"
+            "groups"
           ],
-          "measure": "length",
           "unit": "departures"
         }
+      },
+      {
+        "label": "Latest reported flight",
+        "url": "https://coolcode.ca/sameflight/status.json",
+        "path": [
+          "latestFlight"
+        ]
+      },
+      {
+        "label": "Latest decision completion",
+        "url": "https://coolcode.ca/sameflight/status.json",
+        "path": [
+          "latestCompletion"
+        ]
       }
     ]
   }

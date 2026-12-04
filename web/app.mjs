@@ -5,7 +5,7 @@ import {
   summarize,
   match,
   statements,
-} from "./model.mjs";
+} from "./model.mjs?v=archive";
 const $ = (id) => document.getElementById(id);
 const node = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -30,36 +30,83 @@ const date = (d) =>
     : "Unknown";
 let snapshot,
   current,
-  key = location.hash.slice(1),
+  key = initialKey(),
   issue = "",
   statement = "";
-function list() {
-  const flights = current.departures.filter((f) => match(f, $("search").value));
-  $("departure").replaceChildren(
-    ...flights.map((f) =>
-      choice(f.key, f.flight + " · " + f.from + "–" + f.to + " · " + f.date),
-    ),
-  );
-  if (!flights.some((f) => f.key === key)) key = flights[0]?.key || "";
-  $("departure").disabled = !flights.length;
-  $("departure").value = key;
-  const source =
-    current === snapshot
-      ? "Selected collection · retrieved " + date(snapshot.retrieved)
-      : "Local export";
-  $("coverage").textContent =
-    source +
-    " · " +
-    flights.length +
-    " of " +
-    current.departures.length +
-    " departures shown · " +
-    current.decisions +
-    " distinct decisions and " +
-    current.orders +
-    " order rows in the collection.";
+function initialKey() {
+  try {return decodeURIComponent(location.hash.slice(1));} catch {return "";}
+}
+const params=new URLSearchParams(location.search);
+const details=new Map();
+const number=n=>n.toLocaleString("en-CA");
+let offset=0,revision=0;
+function controls(initial=false) {
+  const years=[...new Set(current.departures.map(f=>f.date.slice(0,4)))].sort().reverse();
+  $("year").replaceChildren(choice("","All years"),...years.map(y=>choice(y,y)));
+  $("year").value=initial && years.includes(params.get("year")) ? params.get("year") : "";
+  $("scope").value=initial && params.get("scope")==="multiple" ? "multiple":"all";
+  $("sort").value=initial && ["last","count"].includes(params.get("sort")) ? params.get("sort"):"date";
+  $("dates").textContent=current===snapshot ?
+    "Latest reported flight · "+date(current.latestFlight)+". Latest included decision completion · "+date(current.latestCompletion)+
+    ". The CTA table covers decisions from "+date(current.start)+" through "+date(current.end)+". Older flights can have much newer decisions. The export does not give individual posting dates." :
+    "Showing your local export. Dates and results below apply only to this file.";
+  const yearsShown=years.slice(0,2).map(y=>y+" · "+number(current.departures.filter(f=>f.date.startsWith(y)).length)+" departures");
+  $("recent-years").textContent=yearsShown.join("   /   ");
+  $("limits").hidden=current!==snapshot;
+  $("limits").textContent=current===snapshot ?
+    number(current.skipped)+" source rows were excluded by the public status, identifier, route and date checks. A missing flight may have no published decision yet. These counts cannot establish an airline’s complaint rate or predict an individual outcome." : "";
+  offset=0;
+}
+const decisions=f=>f.count ?? f.all.decisions;
+function list(pageChange=false) {
+  if(!current) return;
+  const term=$("search").value.trim(),year=$("year").value,sort=$("sort").value;
+  const flights=current.departures.filter(f=>(!year||f.date.startsWith(year)) &&
+    ($("scope").value==="all"||decisions(f)>1) && (!term||match(f,term)));
+  flights.sort((a,b)=>(sort==="last"?(b.last||"").localeCompare(a.last||""):sort==="count"?decisions(b)-decisions(a):0)
+    || b.date.localeCompare(a.date) || decisions(b)-decisions(a) || a.key.localeCompare(b.key));
+  if(!pageChange) offset=Math.max(0,Math.floor(flights.findIndex(f=>f.key===key)/100)*100);
+  const visible=flights.slice(offset,offset+100);
+  if(!visible.some(f=>f.key===key)) key=visible[0]?.key||"";
+  $("departure").replaceChildren(...visible.map(f=>choice(f.key,
+    f.date+" · "+f.flight+" · "+f.from+"–"+f.to+" · "+decisions(f)+" decision"+(decisions(f)===1?"":"s")+
+    (sort==="last"?" · completed "+(f.last||"unknown"):""))));
+  $("departure").disabled=!visible.length;
+  $("departure").value=key;
+  if(current===snapshot && key && location.hash!=="#import") {
+    const url=new URL(location.href);
+    for(const id of ["year","scope","sort"]) {
+      const value=$(id).value;
+      if(value && value!=="all" && value!=="date") url.searchParams.set(id,value);
+      else url.searchParams.delete(id);
+    }
+    url.hash=encodeURIComponent(key);
+    history.replaceState(null,"",url);
+  }
+  $("prev").hidden=offset===0;
+  $("next").hidden=offset+100>=flights.length;
+  $("coverage").textContent=(visible.length?"Showing "+number(offset+1)+"–"+number(offset+visible.length)+" of ":"")+
+    number(flights.length)+" matching departures. "+(current===snapshot?"Retrieved "+date(snapshot.retrieved):"Local export")+
+    " · "+number(current.departures.length)+" departures, "+number(current.decisions)+" distinct decisions and "+
+    number(current.orders)+" order rows overall.";
   render();
 }
+for(const id of ["scope","sort","year"]) $(id).onchange=()=>{key=issue=statement="";list();};
+for(const id of ["newest","several","recent"]) $(id).onclick=()=>{
+  if(!current)return;
+  $("year").value=$("search").value="";
+  $("scope").value=id==="several"?"multiple":"all";
+  $("sort").value=id==="recent"?"last":"date";
+  key=issue=statement="";list();
+};
+$("prev").onclick=()=>{offset-=100;key=issue=statement="";list(true);};
+$("next").onclick=()=>{offset+=100;key=issue=statement="";list(true);};
+window.addEventListener("hashchange",()=>{
+  if(current!==snapshot||!current||!snapshot.departures.some(f=>f.key===initialKey()))return;
+  key=initialKey();issue=statement=$("search").value="";controls();list();
+});
+if(location.hash==="#import") $("import").open=true;
+document.querySelector('a[href="#import"]').onclick=()=>{$("import").open=true;};
 function filterControl(name, id, values, selected, cb) {
   const label = node("label", name),
     select = node("select");
@@ -70,9 +117,10 @@ function filterControl(name, id, values, selected, cb) {
   label.append(select);
   return label;
 }
-function render() {
-  const out = $("result"),
-    f = current.departures.find((item) => item.key === key);
+async function render() {
+  const turn=++revision;
+  const out=$("result");
+  let f=current.departures.find(item=>item.key===key);
   out.replaceChildren();
   if (!f) {
     out.append(
@@ -83,6 +131,26 @@ function render() {
       ),
     );
     return;
+  }
+  if(current===snapshot){
+    const month=f.date.slice(0,7);
+    if(!details.has(month)){
+      out.append(node("p","Loading the selected departure…"));
+      details.set(month,fetch("./departures/"+month+".json?v="+snapshot.sha256.slice(0,12)).then(r=>{
+        if(!r.ok) throw Error("Missing month");
+        return r.json();
+      }).catch(e=>{details.delete(month);throw e;}));
+    }
+    try {
+      const data=await details.get(month);
+      if(turn!==revision)return;
+      f={...f,...data[key]};
+      if(!f.issues)throw Error("Missing departure");
+      out.replaceChildren();
+    } catch {
+      if(turn===revision)out.replaceChildren(node("p","The detail file could not load."),link("Open the CTA results",official(f.flight,f.date)));
+      return;
+    }
   }
   if (!f.issues.some((t) => t.issue === issue)) issue = "";
   const slice = f.issues.find((t) => t.issue === issue) || f.all;
@@ -125,8 +193,7 @@ function render() {
       (v) => {
         issue = v;
         statement = "";
-        render();
-        $("issue").focus();
+        render().then(()=>$("issue")?.focus());
       },
     ),
     filterControl(
@@ -142,8 +209,7 @@ function render() {
       statement,
       (v) => {
         statement = v;
-        render();
-        $("statement").focus();
+        render().then(()=>$("statement")?.focus());
       },
     ),
   );
@@ -177,6 +243,7 @@ function render() {
     link("Official filtered results", official(f.flight, f.date)),
     link("CTA JSON for this flight", official(f.flight, f.date, true)),
   );
+  if(current===snapshot) refs.prepend(link("Link to this departure","./#"+encodeURIComponent(key)));
   out.append(
     board,
     filters,
@@ -184,7 +251,7 @@ function render() {
     table,
     node(
       "p",
-      "Decision dates for this departure: " +
+      "Decision completion dates across all issues on this departure · " +
         date(f.first) +
         " – " +
         date(f.last) +
@@ -195,13 +262,13 @@ function render() {
   );
 }
 $("search").oninput = () => {
-  if (current) list();
+  key=issue=statement=""; list();
 };
 $("departure").onchange = () => {
   key = $("departure").value;
   issue = "";
   statement = "";
-  if (current === snapshot) history.replaceState(null, "", "#" + key);
+  if (current === snapshot) history.replaceState(null, "", location.pathname+location.search+"#" + encodeURIComponent(key));
   render();
 };
 $("official-form").onsubmit = () => {
@@ -234,7 +301,7 @@ $("file").onchange = async () => {
       " eligible rows · " +
       imported.skipped +
       " rows omitted for missing fields or non-public status.";
-    list();
+    controls();list();
   } catch (e) {
     if (version === loadSequence)
       $("file-status").textContent =
@@ -244,6 +311,7 @@ $("file").onchange = async () => {
 };
 $("reset").onclick = () => {
   loadSequence++;
+  if(!snapshot){location.reload();return;}
   current = snapshot;
   key = "";
   issue = "";
@@ -251,16 +319,16 @@ $("reset").onclick = () => {
   $("search").value = "";
   $("file").value = "";
   $("reset").hidden = true;
-  $("file-status").textContent = "Selected collection restored.";
-  list();
+  $("file-status").textContent = "Published collection restored.";
+  controls();list();
 };
 try {
-  const response = await fetch("./departures.json");
+  const response = await fetch("./departures.json?v=archive",{cache:"no-cache"});
   if (!response.ok) throw Error();
   snapshot = await response.json();
   if (!current) {
     current = snapshot;
-    list();
+    controls(true);list();
   }
 } catch {
   $("coverage").textContent =

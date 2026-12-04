@@ -300,3 +300,11 @@ footer {
     gap: 0.75rem;
   }
 }
+.quick{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}
+.quick button{width:auto;font-size:.9rem}
+.quick button[hidden]{display:none}
+.searchline+.searchline{margin-top:.8rem}
+#dates{line-height:1.55;max-width:78ch}
+.scroll{overflow:auto}
+.scroll table{min-width:43rem}
+.scroll td:last-child a{font-family:inherit}

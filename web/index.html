@@ -6,7 +6,7 @@
     <meta name="description" content="{{DESCRIPTION}}" />
     <title>Air Passenger Decisions by Flight · CoolCode</title>
     <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs"></script>
+    <script type="module" src="./app.mjs?v=archive"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/sameflight/">
 </head>
@@ -27,6 +27,14 @@
     <main>
       <section class="lookup" aria-labelledby="lookup-title">
         <h2 id="lookup-title">Find a departure</h2>
+        <p id="dates"></p><p id="recent-years"></p>
+        <p><a href="./departures/">Browse by departure year</a> · <a href="#import">Look up another flight at the CTA</a></p>
+        <div class="quick"><button type="button" id="newest">Newest reported flight</button><button type="button" id="several">Newest with multiple decisions</button><button type="button" id="recent">Latest completed decision</button></div>
+        <div class="searchline">
+          <label>Flight year<select id="year"><option value="">All years</option></select></label>
+          <label>Include<select id="scope"><option value="all">All departures</option><option value="multiple">Two or more decisions</option></select></label>
+          <label>Sort by<select id="sort"><option value="date">Newest flight</option><option value="last">Latest completion</option><option value="count">Most decisions</option></select></label>
+        </div>
         <div class="searchline">
           <label
             >Search the collection<input
@@ -36,8 +44,9 @@
               autocomplete="off" /></label
           ><label>Departure<select id="departure"></select></label>
         </div>
+        <div class="quick"><button type="button" id="prev">Previous 100</button><button type="button" id="next">Next 100</button></div>
         <p id="coverage" class="meta" aria-live="polite">
-          Loading selected departures…
+          Loading departure summaries…
         </p>
       </section>
       <section
@@ -45,7 +54,7 @@
         aria-label="Departure comparison"
         aria-live="polite"
       ></section>
-      <details class="import">
+      <details class="import" id="import">
         <summary>Look up another flight or import CTA results</summary>
         <div>
           <p>
@@ -87,7 +96,7 @@
             opens at the CTA.
           </p>
           <button id="reset" type="button" hidden>
-            Restore selected departures
+            Restore published collection
           </button>
         </div>
       </details>
@@ -103,8 +112,16 @@
         <p>
           Departures are grouped by the carrier, flight number, ticket date and
           airport pair reported by the CTA. Routes with different airport codes
-          appear separately. A curated collection or filtered file covers only
-          the records it contains.
+          appear separately. The flight date is the date reported to the agency.
+          The completion date records when a decision was completed. The CTA
+          updates its table quarterly and does not supply an individual posting
+          date here. Recent flights have had less time to produce decisions.
+        </p>
+        <p id="limits">
+          The public index includes rows with usable identifiers, dates and airport
+          pairs. It excludes inconsistent dates and non-public records. A missing
+          flight may have no published decision yet. The counts cannot establish
+          an airline’s complaint rate or predict an individual outcome.
         </p>
       </section>
     </main>

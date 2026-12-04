@@ -32,14 +32,19 @@ def main():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector(".route")
-                assert "26" == page.locator(".counts strong").first.inner_text()
-                page.locator("#search").fill("WS1877")
+                assert "2026" in page.inner_text(".board")
+                page.click("#several")
+                page.wait_for_selector(".counts strong")
+                assert int(page.locator(".counts strong").first.inner_text())>1
+                page.select_option("#scope","all")
+                page.locator("#search").fill("WS1877 2024-01-27")
+                page.wait_for_selector(".counts strong")
                 assert [n.inner_text() for n in page.locator(".counts strong").all()] == ["7","13"]
                 page.locator("#issue").select_option("Ticket, Reservation and Loyalty Program")
                 assert [n.inner_text() for n in page.locator(".counts strong").all()] == ["1","1"]
                 page.locator("#search").fill("nonesuch")
                 assert "No matching" in page.locator("#result").inner_text()
-                page.locator("#search").fill("F81100")
+                page.locator("#search").fill("F81100 2024-01-27")
                 page.locator("#statement").select_option("Dismissed")
                 assert page.locator(".counts strong").first.inner_text()=="4"
                 page.locator("summary").click()
@@ -49,7 +54,15 @@ def main():
                 assert [n.inner_text() for n in page.locator(".counts strong").all()] == ["1","2"]
                 page.locator("#reset").click()
                 page.locator("summary").click()
-                assert "26" == page.locator(".counts strong").first.inner_text()
+                page.wait_for_selector(".board")
+                assert "2026" in page.inner_text(".board")
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/departures/")
+                page.locator('a[href="../?year=2025"]').click()
+                page.wait_for_selector(".board")
+                assert page.input_value("#year")=="2025"
+                page.click("#recent")
+                page.wait_for_selector(".board")
+                assert page.input_value("#sort")=="last"
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
