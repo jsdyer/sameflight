@@ -8,6 +8,10 @@ Search by carrier, flight number, airport, city or departure date. Compare disti
 Open Air Canada AC186 from Vancouver to Toronto on May 1, 2025. All three decisions show dismissals. The agency lists one decision twice with the same public details, giving four rows. Try WestJet WS1877 to see how one decision can order payment and also dismiss an item.
 <!-- /coolcode:guide -->
 
+## Permanent departure reports
+
+Read [AC186](https://coolcode.ca/sameflight/departures/ac186-2025-05-01/), [WS1877](https://coolcode.ca/sameflight/departures/ws1877-2024-01-27/) or [F81100](https://coolcode.ca/sameflight/departures/f81100-2024-01-27/) without JavaScript. Each report links to the interactive filters and original agency entries. The offline build requires Node 20+ and Python 3. It derives these pages, directory links and sitemap entries from the current archive. If a featured flight disappears, review the keys in `scripts/departures.py` and the matching explorer examples before publishing.
+
 ## What happened on AC186?
 
 The [departure summary](https://coolcode.ca/sameflight/#AC-AC186-2025-05-01-YVR-YYZ) and [agency results](https://portail-portal.otc-cta.gc.ca/en/listing-8514-decisions?flightNumber=AC186&flightDate=2025-05-01) show only dismissals for this departure. The table lists no order for compensation, expense reimbursement or a refund. It classifies the disruption as within the carrier’s control but required for safety. That classification alone does not explain each dismissal.

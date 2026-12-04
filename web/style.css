@@ -324,3 +324,4 @@ footer {
 .decision-item p{font-size:.93rem}
 .repeat{color:#345e56}
 @media(max-width:640px){#examples{grid-template-columns:1fr;gap:.45rem}#examples a{padding:.65rem;font-size:.9rem}#examples strong{margin:0}.lead h1{font-size:clamp(2.75rem,14vw,3.6rem)}}
+.worked li{margin:.75rem 0;line-height:1.5}.decisions article h3{margin:0 0 .75rem}

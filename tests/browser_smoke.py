@@ -84,6 +84,17 @@ def main():
                 page.reload()
                 page.wait_for_selector(".answer:has-text('All 3 decisions show only dismissals')")
                 page.screenshot(path=str(screenshots / "ac186.png"))
+                page.get_by_text("Read the full departure summary").click()
+                assert page.url.endswith("/departures/ac186-2025-05-01/")
+                assert page.locator(".decisions article").count()==3
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.get_by_text("Filter these decisions in Same Flight").click()
+                page.wait_for_selector(".answer:has-text('All 3 decisions show only dismissals')")
+                static=browser.new_page(java_script_enabled=False,viewport={"width":320,"height":800})
+                static.goto(f"http://127.0.0.1:{server.server_port}/example-tool/departures/")
+                static.locator(".worked a").first.click()
+                assert static.locator(".decisions article").count()==3
+                static.close()
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, source data, interactive filters and mobile layout")

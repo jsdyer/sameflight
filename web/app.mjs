@@ -297,6 +297,7 @@ async function render() {
   const another=link("Choose another flight","#lookup-title");
   another.onclick=e=>{e.preventDefault();$("lookup-title").focus();$("lookup-title").scrollIntoView();};
   refs.append(another);
+  if(current===snapshot && f.page) refs.prepend(link("Read the full departure summary","./departures/"+f.page+"/"));
   if(current===snapshot) refs.prepend(link("Link to this departure","./#"+encodeURIComponent(key)));
   out.append(
     board,
@@ -385,7 +386,7 @@ $("reset").onclick = () => {
   controls();list();
 };
 try {
-  const response = await fetch("./departures.json?v=outcomes",{cache:"no-cache"});
+  const response = await fetch("./departures.json?v=reports",{cache:"no-cache"});
   if (!response.ok) throw Error();
   snapshot = await response.json();
   if (!current) {

@@ -34,6 +34,28 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_reports_link_archive_directory_sitemap_and_agency(self):
+        build(self.root)
+        site = self.root / "dist"
+        directory = (site / "departures/index.html").read_text()
+        sitemap = (site / "sitemap.xml").read_text()
+        index = json.loads((site / "departures.json").read_text())
+        reports = [f for f in index["departures"] if "page" in f]
+        self.assertEqual(len(reports), 3)
+        for flight in reports:
+            slug = flight["page"]
+            url = "https://coolcode.ca/sameflight/departures/" + slug + "/"
+            html = (site / "departures" / slug / "index.html").read_text()
+            self.assertIn(f'href="./{slug}/"',directory)
+            self.assertIn(f'<loc>{url}</loc>',sitemap)
+            self.assertIn(f'rel="canonical" href="{url}"',html)
+            self.assertIn('../../#'+flight["key"],html)
+            self.assertEqual(html.count('decisionNumber='),flight["count"])
+            self.assertIn('flightNumber='+flight["flight"],html)
+            if flight["flight"] == "AC186":
+                self.assertIn("501576-CO-2026 has 2 rows",html)
+                self.assertIn("All 3 decisions show only dismissals",html)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

@@ -48,5 +48,9 @@
         ]
       }
     ]
+  },
+  "result_directory": {
+    "path": "departures/",
+    "title": "Air travel complaint decisions by departure year"
   }
 }
