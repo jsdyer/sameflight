@@ -18,7 +18,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "cadence": "Monthly checks of the quarterly CTA export",
+    "cadence": "Monthly",
     "detail": "Same Flight checks the Canadian Transportation Agency’s quarterly decisions export, groups eligible rows by departure and shows decision completion dates separately.",
     "probes": [
       {

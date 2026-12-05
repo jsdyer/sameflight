@@ -1,5 +1,10 @@
 name: Check the CTA decisions export
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh.yml'
+      - 'scripts/refresh.mjs'
   schedule:
     - cron: '43 11 12 * *'
   workflow_dispatch:
