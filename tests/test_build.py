@@ -1,3 +1,4 @@
+import gzip
 import json
 from pathlib import Path
 import shutil
@@ -6,6 +7,7 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
+from departures import EXAMPLES
 
 
 class BuildTests(unittest.TestCase):
@@ -40,7 +42,8 @@ class BuildTests(unittest.TestCase):
         directory = (site / "departures/index.html").read_text()
         sitemap = (site / "sitemap.xml").read_text()
         index = json.loads((site / "departures.json").read_text())
-        reports = [f for f in index["departures"] if "page" in f]
+        reports = json.loads(EXAMPLES.read_text())["departures"]
+        included = {f["key"] for f in index["departures"]}
         self.assertEqual(len(reports), 3)
         for flight in reports:
             slug = flight["page"]
@@ -49,12 +52,26 @@ class BuildTests(unittest.TestCase):
             self.assertIn(f'href="./{slug}/"',directory)
             self.assertIn(f'<loc>{url}</loc>',sitemap)
             self.assertIn(f'rel="canonical" href="{url}"',html)
-            self.assertIn('../../#'+flight["key"],html)
+            self.assertEqual('../../#'+flight["key"] in html, flight["key"] in included)
             self.assertEqual(html.count('decisionNumber='),flight["count"])
             self.assertIn('flightNumber='+flight["flight"],html)
             if flight["flight"] == "AC186":
                 self.assertIn("501576-CO-2026 has 2 rows",html)
                 self.assertIn("All 3 decisions show only dismissals",html)
+
+    def test_rolled_out_departures_keep_archived_reports(self):
+        archive = self.root / "web/archive.json.gz"
+        data = json.loads(gzip.decompress(archive.read_bytes()))
+        examples = json.loads(EXAMPLES.read_text())["departures"]
+        keys = {f["key"] for f in examples}
+        data["departures"] = [f for f in data["departures"] if f["key"] not in keys]
+        data["orders"] = sum(f["all"]["orders"] for f in data["departures"])
+        archive.write_bytes(gzip.compress(json.dumps(data).encode()))
+        build(self.root)
+        for item in examples:
+            report = self.root / "dist/departures" / item["page"] / "index.html"
+            self.assertIn("This report preserves", report.read_text())
+            self.assertNotIn("See this departure in the current collection", report.read_text())
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")

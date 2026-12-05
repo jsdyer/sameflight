@@ -88,16 +88,12 @@ function list(pageChange=false) {
   $("prev").hidden=offset===0;
   $("next").hidden=offset+100>=flights.length;
   $("coverage").textContent=(visible.length?"Showing "+number(offset+1)+"–"+number(offset+visible.length)+" of ":"")+
-    number(flights.length)+" matching departures. "+(current===snapshot?"Retrieved "+date(snapshot.retrieved):"Local export")+
+    number(flights.length)+" matching departures. "+(current===snapshot?"Retrieved "+date(snapshot.retrieved)+
+    (snapshot.checked_at?" · Source checked "+date(snapshot.checked_at.slice(0,10)):""):"Local export")+
     " · "+number(current.departures.length)+" departures, "+number(current.decisions)+" distinct decisions and "+
     number(current.orders)+" order rows overall.";
   render();
 }
-for(const a of $("examples").querySelectorAll("a")) a.addEventListener("click",event=>{
-  if(current===snapshot && current && a.hash===location.hash){
-    event.preventDefault();jump=true;issue=statement=$("search").value="";controls();list();
-  }
-});
 for(const id of ["scope","sort","year"]) $(id).onchange=()=>{key=issue=statement="";list();};
 for(const id of ["newest","several","recent"]) $(id).onclick=()=>{
   if(!current)return;
@@ -297,7 +293,7 @@ async function render() {
   const another=link("Choose another flight","#lookup-title");
   another.onclick=e=>{e.preventDefault();$("lookup-title").focus();$("lookup-title").scrollIntoView();};
   refs.append(another);
-  if(current===snapshot && f.page) refs.prepend(link("Read the full departure summary","./departures/"+f.page+"/"));
+  if(current===snapshot && f.page) refs.prepend(link("Read the archived departure report","./departures/"+f.page+"/"));
   if(current===snapshot) refs.prepend(link("Link to this departure","./#"+encodeURIComponent(key)));
   out.append(
     board,

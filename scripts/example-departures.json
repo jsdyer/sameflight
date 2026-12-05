@@ -1,0 +1,518 @@
+{
+  "start": "2023-09-30",
+  "end": "2026-09-30",
+  "retrieved": "2026-12-04",
+  "sha256": "99f2665db68c2c7c19ca91580f95602227184d56338a0db7e3bcc8eff78bd9c9",
+  "departures": [
+    {
+      "key": "AC-AC186-2025-05-01-YVR-YYZ",
+      "flight": "AC186",
+      "carrier": "AC",
+      "date": "2025-05-01",
+      "from": "YVR",
+      "to": "YYZ",
+      "cases": [
+        {
+          "id": "490618-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-27",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Within Carrier's Control but required for safety",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "501576-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-27",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Within Carrier's Control but required for safety",
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "id": "501577-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-09",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Within Carrier's Control but required for safety",
+              "rows": 1
+            }
+          ]
+        }
+      ],
+      "page": "ac186-2025-05-01",
+      "count": 3
+    },
+    {
+      "key": "WS-WS1877-2024-01-27-OGG-YVR",
+      "flight": "WS1877",
+      "carrier": "WS",
+      "date": "2024-01-27",
+      "from": "OGG",
+      "to": "YVR",
+      "cases": [
+        {
+          "id": "396440-CO-2026",
+          "items": [
+            {
+              "date": "2026-06-16",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "396763-CO-2026",
+          "items": [
+            {
+              "date": "2026-06-16",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Within carrier's control",
+              "rows": 1
+            },
+            {
+              "date": "2026-06-16",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "397126-CO-2026",
+          "items": [
+            {
+              "date": "2026-06-16",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "399914-CO-2026",
+          "items": [
+            {
+              "date": "2026-06-16",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "402612-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-25",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for expenses",
+              "control": "Within carrier's control",
+              "rows": 1
+            },
+            {
+              "date": "2026-08-25",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Within carrier's control",
+              "rows": 1
+            },
+            {
+              "date": "2026-08-25",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Within Carrier's Control but required for safety",
+              "rows": 1
+            },
+            {
+              "date": "2026-08-25",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "404058-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-06",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            },
+            {
+              "date": "2026-07-06",
+              "issue": "Ticket, Reservation and Loyalty Program",
+              "statement": "Order to refund",
+              "control": "",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "405820-CO-2026",
+          "items": [
+            {
+              "date": "2026-06-16",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Within carrier's control",
+              "rows": 1
+            },
+            {
+              "date": "2026-06-16",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        }
+      ],
+      "page": "ws1877-2024-01-27",
+      "count": 7
+    },
+    {
+      "key": "F8-F81100-2024-01-27-YUL-FLL",
+      "flight": "F81100",
+      "carrier": "F8",
+      "date": "2024-01-27",
+      "from": "YUL",
+      "to": "FLL",
+      "cases": [
+        {
+          "id": "392640-CO-2024",
+          "items": [
+            {
+              "date": "2024-11-18",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "392927-CO-2024",
+          "items": [
+            {
+              "date": "2024-05-10",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Outside of carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "395425-CO-2024",
+          "items": [
+            {
+              "date": "2024-05-17",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Outside of carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "395890-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-20",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "395998-CO-2024",
+          "items": [
+            {
+              "date": "2024-05-21",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "397038-CO-2024",
+          "items": [
+            {
+              "date": "2024-05-21",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "397133-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-20",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "398879-CO-2024",
+          "items": [
+            {
+              "date": "2024-05-22",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Outside of carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "399789-CO-2024",
+          "items": [
+            {
+              "date": "2024-05-22",
+              "issue": "Flight Disruption",
+              "statement": "Dismissed",
+              "control": "Outside of carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "400152-CO-2026",
+          "items": [
+            {
+              "date": "2026-09-15",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "400324-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-23",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "401891-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "402786-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-21",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "402993-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "404033-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "404514-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "405335-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "407823-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "408331-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "412343-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "421875-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "446195-CO-2026",
+          "items": [
+            {
+              "date": "2026-08-26",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "457503-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-17",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "457761-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-17",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "457762-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-17",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "id": "457763-CO-2026",
+          "items": [
+            {
+              "date": "2026-07-20",
+              "issue": "Flight Disruption",
+              "statement": "Order to compensate for inconvenience",
+              "control": "Within carrier's control",
+              "rows": 1
+            }
+          ]
+        }
+      ],
+      "page": "f81100-2024-01-27",
+      "count": 26
+    }
+  ]
+}

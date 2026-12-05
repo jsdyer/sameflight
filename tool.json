@@ -18,7 +18,8 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "The Canadian Transportation Agency updates its decisions table quarterly. Same Flight groups eligible rows from a dated export by departure and shows decision completion dates separately.",
+    "cadence": "Monthly checks of the quarterly CTA export",
+    "detail": "Same Flight checks the Canadian Transportation Agency’s quarterly decisions export, groups eligible rows by departure and shows decision completion dates separately.",
     "probes": [
       {
         "label": "CTA export retrieved",

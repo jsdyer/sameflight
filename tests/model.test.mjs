@@ -2,10 +2,12 @@ import {gunzipSync} from "node:zlib";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { summarize, match, official } from "../web/model.mjs";
-const curated = JSON.parse(
+import { summarize, match, official, outcomeSummary } from "../web/model.mjs";
+import { collect, reportingWindow } from "../scripts/refresh.mjs";
+const archive = JSON.parse(
   gunzipSync(readFileSync(new URL("../web/archive.json.gz", import.meta.url))),
 );
+const curated = JSON.parse(readFileSync(new URL("../scripts/example-departures.json", import.meta.url),"utf8"));
 const flight = curated.departures.find(f=>f.key==="F8-F81100-2024-01-27-YUL-FLL");
 const row = {
   flightInfoLong: flight.key,
@@ -46,12 +48,10 @@ test("Rejects paginated or malformed downloads and reports omitted rows", () => 
   assert.equal(g.skipped, 2);
 });
 test("Snapshot checks and source URL", () => {
-  assert.ok(curated.decisions>48000);
-  assert.equal(curated.orders,curated.departures.reduce((sum,f)=>sum+f.all.orders,0));
-  assert.ok(curated.departures[0].date>="2026-06-11");
-  assert.ok(curated.departures.every(f=>f.date<=f.first && f.first<=f.last && f.last<=curated.end));
-  assert.equal(curated.departures.find(f=>f.key==="AC-AC186-2025-05-01-YVR-YYZ").all.decisions,3);
-  assert.equal(flight.all.decisions, 26);
+  assert.ok(archive.decisions>0);
+  assert.equal(archive.orders,archive.departures.reduce((sum,f)=>sum+f.all.orders,0));
+  assert.ok(archive.departures.every(f=>f.date<=f.first && f.first<=f.last && f.first>=archive.start && f.last<=archive.end));
+  assert.equal(flight.cases.length, 26);
   assert.ok(match(flight, "montreal fll"));
   assert.equal(
     new URL(official("F81100", "2024-01-27", true)).searchParams.get(
@@ -61,7 +61,24 @@ test("Snapshot checks and source URL", () => {
   );
 });
 
-import {outcomeSummary} from "../web/model.mjs";
+test("Read the reporting window apart from an unrelated maintenance notice",()=>{
+  const html="<strong>Saturday, December 5, 2026, between 8:00 am to 4:00 pm ET</strong>"+
+    "<p><strong>September&nbsp;30, 2023</strong> to <strong>September 30, 2026</strong></p>";
+  assert.deepEqual(reportingWindow(html),{start:"2023-09-30",end:"2026-09-30"});
+  assert.throws(()=>reportingWindow(html+html),/one reporting date range/);
+  assert.throws(()=>reportingWindow("<p>February 30, 2023 to September 30, 2026</p>"),/Invalid/);
+});
+
+test("Reject partial exports and rows from the wrong reporting window",()=>{
+  const window={start:"2023-09-30",end:"2026-09-30",retrieved:"2026-12-04"};
+  const exportWith=(record,total)=>Buffer.from(JSON.stringify({
+    iTotalRecords:total,iTotalDisplayRecords:1,iRecordsInThisList:1,aaData:[{...record,isPublic:"Y"}],
+  }));
+  assert.equal(collect(exportWith(row,1),window).orders,1);
+  assert.throws(()=>collect(exportWith(row,2),window),/complete, unfiltered/);
+  assert.throws(()=>collect(exportWith({...row,completeDateString:"2026-10-01"},1),window),/coverage loss/);
+});
+
 test("AC186 shows three dismissals, one repeated decision and the safety classification",()=>{
   const f=curated.departures.find(f=>f.key==="AC-AC186-2025-05-01-YVR-YYZ");
   assert.equal(f.cases.length,3);

@@ -5,13 +5,9 @@ from html import escape
 import json
 from pathlib import Path
 import subprocess
-
-EXAMPLES = {
-    'AC-AC186-2025-05-01-YVR-YYZ',
-    'WS-WS1877-2024-01-27-OGG-YVR',
-    'F8-F81100-2024-01-27-YUL-FLL',
-}
 from urllib.parse import quote
+
+EXAMPLES = Path(__file__).with_name('example-departures.json')
 
 
 def write(path,data):
@@ -28,12 +24,12 @@ def publish(stage):
     years=defaultdict(list)
     shards=defaultdict(dict)
     index=[]
-    paths=[]
+    examples=json.loads(EXAMPLES.read_text(encoding='utf-8'))
+    example_pages={f['key']:f['page'] for f in examples['departures']}
     for f in flights:
         years[f['date'][:4]].append(f)
-        if f['key'] in EXAMPLES:
-            f['page']=f['flight'].lower()+'-'+f['date']
-            paths.append(f['page'])
+        if f['key'] in example_pages:
+            f['page']=example_pages[f['key']]
         cases=f['cases']
         ids={c['id'] for c in cases}
         if (len(ids)!=len(cases) or len(ids)!=f['all']['decisions'] or
@@ -49,12 +45,19 @@ def publish(stage):
     data.update(groups=len(index),latestFlight=flights[0]['date'],
                 latestCompletion=max(f['last'] for f in flights),
                 multiple=sum(f['count']>1 for f in index))
+    check_file=stage/'check.json'
+    if check_file.exists():
+        check=json.loads(check_file.read_text(encoding='utf-8'))
+        check_file.unlink()
+        if (check['source_sha256'],check['start'],check['end'])==(data['sha256'],data['start'],data['end']):
+            data['checked_at']=check['checked_at']
     write(stage/'status.json',data)
     write(stage/'departures.json',dict(data,departures=index))
-    if len(set(paths)) != len(EXAMPLES):
-        raise ValueError('Review missing or conflicting worked examples before publishing')
+    paths=list(example_pages.values())
+    if len(set(paths)) != len(examples['departures']):
+        raise ValueError('Review conflicting worked examples before publishing')
     examples=subprocess.check_output(
-        ['node',str(Path(__file__).with_name('outcome-pages.mjs')),str(stage)],text=True)
+        ['node',str(Path(__file__).with_name('outcome-pages.mjs')),str(stage),str(EXAMPLES)],text=True)
     rows=[]
     def link(f):
         return (f'<a href="../#{quote(f["key"])}">{escape(f["flight"])} · '

@@ -7,14 +7,15 @@ const stage=process.argv[2], folder=join(stage,"departures");
 const {airports,carriers,official,outcomeSummary,outcomeLabel,controlLabel} =
   await import(pathToFileURL(join(stage,"model.mjs")));
 const read=path=>JSON.parse(readFileSync(path,"utf8"));
-const data=read(join(stage,"departures.json"));
+const data=read(process.argv[3]);
+const currentKeys=new Set(read(join(stage,"departures.json")).departures.map(f=>f.key));
 const esc=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;")
   .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const link=(href,text)=>`<a href="${esc(href)}">${esc(text)}</a>`;
 const date=d=>new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
 const links=[];
-for(const f of data.departures.filter(f=>f.page)){
-  const {cases}=read(join(folder,f.date.slice(0,7)+".json"))[f.key];
+for(const f of data.departures){
+  const {cases}=f;
   const summary=outcomeSummary(cases);
   const route=(airports[f.from]||f.from)+" to "+(airports[f.to]||f.to);
   const title=(carriers[f.carrier]||f.carrier)+" "+f.flight+" · "+route+" · "+date(f.date);
@@ -46,11 +47,11 @@ for(const f of data.departures.filter(f=>f.page)){
 <main><section class="answer"><h2>${esc(summary.headline)}</h2>
 ${summary.notes.map(n=>"<p>"+esc(n)+"</p>").join("")}
 <p class="meta">These outcomes apply to this departure. The public table does not give full reasons, passenger counts, award amounts or proof of payment.</p></section>
-<p class="refs">${link("../../#"+encodeURIComponent(f.key),"Filter these decisions in Same Flight")}${link(official(f.flight,f.date),"Official CTA results ↗")}${link(official(f.flight,f.date,true),"Agency JSON ↗")}</p>
+<p class="refs">${currentKeys.has(f.key)?link("../../#"+encodeURIComponent(f.key),"See this departure in the current collection"):""}${link(official(f.flight,f.date),"Official CTA results ↗")}${link(official(f.flight,f.date,true),"Agency JSON ↗")}</p>
 <section class="decisions"><h2>Decisions for this departure</h2>
 <p>Each number opens the agency table. A decision can include several outcomes. The dates below show when the agency completed the decisions.</p>
 ${cards}</section>
-<h2>Source and coverage</h2><p>Same Flight grouped the Canadian Transportation Agency’s public entries by carrier, flight number, flight date and airport pair, then counted each decision number once. The reporting window runs from ${date(data.start)} through ${date(data.end)}. We retrieved the table on ${date(data.retrieved)}.</p>
+<h2>Source and coverage</h2><p>This report preserves the Canadian Transportation Agency’s public entries for this departure from the reporting window of ${date(data.start)} through ${date(data.end)}. We retrieved the table on ${date(data.retrieved)}. The current agency listing can change as the reporting window advances.</p>
 <p><a href="../">Explore other departures</a> · <a href="https://github.com/jsdyer/sameflight">Source and methods</a></p></main><footer>By Jeffrey Dyer</footer></body></html>`;
   mkdirSync(join(folder,f.page));
   writeFileSync(join(folder,f.page,"index.html"),html);
