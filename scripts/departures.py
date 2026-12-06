@@ -70,7 +70,7 @@ def publish(stage):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Canadian air travel complaint decisions by departure year · Same Flight</title>
 <meta name="description" content="Browse flight dates in Canadian Transportation Agency complaint decisions. Find the newest departures and the latest flights with multiple decisions.">
-<link rel="canonical" href="https://coolcode.ca/sameflight/departures/"><link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="https://coolcode.ca/sameflight/departures/"><link rel="icon" type="image/svg+xml" href="../mark.svg"><link rel="stylesheet" href="../style.css">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body><header><div class="top"><a href="/">CoolCode</a><a href="../">Same Flight</a></div>
 <h1>Air travel decisions by departure year</h1></header><main>

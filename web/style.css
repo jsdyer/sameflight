@@ -325,3 +325,15 @@ footer {
 .repeat{color:#345e56}
 @media(max-width:640px){#examples{grid-template-columns:1fr;gap:.45rem}#examples a{padding:.65rem;font-size:.9rem}#examples strong{margin:0}.lead h1{font-size:clamp(2.75rem,14vw,3.6rem)}}
 .worked li{margin:.75rem 0;line-height:1.5}.decisions article h3{margin:0 0 .75rem}
+
+:root{--ink:#192943;--blue:#172854;--cyan:#ffdc82;--teal:#254e91;--line:#bbc8db;--paper:#f4f7fc}
+header{background:#172854;border-color:#ffcc59;padding-block:.8rem 1.25rem}
+.top{flex-wrap:wrap}
+.lead{gap:1.5rem;margin-top:1rem;align-items:center}
+.lead h1,.top a:nth-child(2){display:flex;align-items:center;gap:.6rem}
+.lead h1{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.055em;white-space:normal}
+.lead h1:before,.top a:nth-child(2):before{content:"";width:1.16em;height:1.16em;flex:none;background:url(./mark.svg) center/contain no-repeat}
+.top a:nth-child(2):before{width:36px;height:36px}
+.lead p{max-width:47ch}
+main{padding-top:1rem}
+@media(max-width:740px){.lead{display:grid;gap:.7rem}.lead p{font-size:1rem}}

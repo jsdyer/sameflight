@@ -40,7 +40,7 @@ for(const f of data.departures){
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}"><meta property="og:type" content="article">
-<link rel="stylesheet" href="../../style.css">
+<link rel="icon" type="image/svg+xml" href="../../mark.svg"><link rel="stylesheet" href="../../style.css">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body><header><div class="top"><a href="/">CoolCode</a><a href="../../">Same Flight</a><a href="../">All years</a></div>
 <h1>${esc(title)}</h1><p>Published complaint outcomes · ${esc(f.from)} to ${esc(f.to)}</p></header>
