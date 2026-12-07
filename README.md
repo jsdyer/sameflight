@@ -5,7 +5,7 @@
 Search by carrier, flight number, airport, city or departure date. Compare distinct decisions with the individual order statements published for that departure. Filter by issue and remedy, and open an original decision number or the official table. The table includes dismissals as well as orders awarding compensation, reimbursement or a refund.
 
 <!-- coolcode:guide -->
-Open the archived Air Canada AC186 report for Vancouver to Toronto on May 1, 2025. All three decisions show dismissals. The agency lists one decision twice with the same public details, giving four rows. Try WestJet WS1877 to see how one decision can order payment and also dismiss an item.
+Open the archived Air Canada AC186 report for Vancouver to Toronto on May 1, 2025. All three decisions show dismissals. The agency lists one decision twice with the same public details, giving four rows. Try WestJet WS1877 to see how one decision can order payment and also dismiss an item. The timeline measures days from the flight to each published completion. It includes any time before filing.
 <!-- /coolcode:guide -->
 
 ## Permanent departure reports

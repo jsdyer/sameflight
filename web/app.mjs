@@ -1,5 +1,5 @@
 import {
-  airports,
+  completionDays, airports,
   carriers,
   official,
   summarize,
@@ -128,6 +128,42 @@ function decisionCards(f) {
     node("p",issue||statement
       ? "These decisions match the filters. Each card keeps all outcomes for this departure so a partial dismissal stays visible."
       : "Each number links to the agency’s public table. Several rows can belong to one decision.","meta"));
+  const elapsed=completionDays(f.date,matches);
+  if(elapsed.length){
+    const last=elapsed.at(-1).days, mid=Math.floor(elapsed.length/2);
+    const median=(elapsed[mid].days+elapsed[Math.floor((elapsed.length-1)/2)].days)/2;
+    const plot=node("div",undefined,"elapsed");
+    plot.append(node("h4","From flight to completed decision"),
+      node("p","Median "+number(median)+" days · "+elapsed.length+" of "+matches.length+" matching decisions have a usable completion date."),
+      node("p","Day 0 is the flight date. Filing dates are unknown, so this includes time before a complaint was filed. Select a dot to choose a date, then open the agency record.","meta"));
+    const line=node("div",undefined,"elapsed-axis");
+    const groups=new Map();
+    for(const item of elapsed){
+      if(!groups.has(item.days)) groups.set(item.days,[]);
+      groups.get(item.days).push(item);
+    }
+    // Keep coincident dates together. The list gives keyboard and touch users
+    // a separate target for each decision, even on very crowded timelines.
+    const picker=node("select"),label=node("label","Completed decision ");
+    const record=link("Open agency record",official("",""));
+    const select=()=>{
+      const url=new URL(official("",""));
+      url.searchParams.set("decisionNumber",picker.value);
+      record.href=url.href;
+    };
+    for(const [days,items] of groups){
+      const title="Day "+number(days)+" · "+date(items[0].date)+" · "+items.length+" decision(s)";
+      const dot=node("button");
+      dot.type="button";dot.title=title;dot.setAttribute("aria-label",title);
+      dot.style.left=100*days/Math.max(last,1)+"%";
+      dot.onclick=()=>{picker.value=items[0].id;select();picker.focus();};
+      line.append(dot);
+      for(const item of items) picker.add(choice(item.id,"Day "+number(days)+" · "+date(item.date)+" · "+item.id));
+    }
+    picker.onchange=select;select();label.append(picker);
+    plot.append(line,node("small","Flight day → "+number(last)+" days"),node("p"),label," ",record);
+    section.append(plot);
+  }
   const cards=node("div");
   const more=node("button","Show more decisions");
   let shown=0;

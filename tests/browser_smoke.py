@@ -41,6 +41,8 @@ def main():
                 page.wait_for_selector(".counts strong")
                 assert page.input_value("#departure") == first_multiple["key"]
                 assert int(page.locator(".counts strong").first.inner_text()) == first_multiple["count"]
+                page.locator(".elapsed-axis button").first.click()
+                assert "decisionNumber=" in page.locator(".elapsed a").get_attribute("href")
                 page.locator(".answer button").click()
                 assert "decisionNumber=" in page.locator(".decisions a").first.get_attribute("href")
                 page.select_option("#scope","all")

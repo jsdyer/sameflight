@@ -105,3 +105,9 @@ test("unknown imported statements never become dismissals or awards",()=>{
   assert.equal(summary.onlyDismissed+summary.ordered,0);
   assert.doesNotMatch(summary.headline,/dismiss|payment|remedy/i);
 });
+
+import {completionDays} from "../web/model.mjs";
+test("elapsed days deduplicate repeated orders and omit conflicting or earlier dates",()=>{
+ const row=(id,...dates)=>({id,items:dates.map(date=>({date}))});
+ assert.deepEqual(completionDays("2024-02-28",[row("a","2024-03-01","2024-03-01"),row("b","2024-01-01"),row("c","2024-03-01","2024-04-01"),row("d",null)]),[{id:"a",date:"2024-03-01",days:2}]);
+});

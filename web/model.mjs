@@ -252,3 +252,17 @@ export function outcomeSummary(cases) {
   if (rows>n) notes.push("The table lists "+rows+" rows for "+n+" distinct decision number"+(n===1?"":"s")+".");
   return {headline,notes,onlyDismissed,ordered,mixed,other};
 }
+
+// A decision may repeat in the public table. Use one unambiguous date per ID.
+export function completionDays(departure, cases) {
+  const dates=new Map();
+  for(const c of cases) {
+    if(!dates.has(c.id)) dates.set(c.id,new Set());
+    for(const item of c.items) if(item.date) dates.get(c.id).add(item.date);
+  }
+  return [...dates].flatMap(([id,values])=>{
+    const [date]=values;
+    const days=(Date.parse(date)-Date.parse(departure))/86400000;
+    return values.size===1 && Number.isInteger(days) && days>=0 ? [{id,date,days}] : [];
+  }).sort((a,b)=>a.days-b.days);
+}

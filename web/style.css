@@ -337,3 +337,9 @@ header{background:#172854;border-color:#ffcc59;padding-block:.8rem 1.25rem}
 .lead p{max-width:47ch}
 main{padding-top:1rem}
 @media(max-width:740px){.lead{display:grid;gap:.7rem}.lead p{font-size:1rem}}
+
+.elapsed{padding:1rem;border:1px solid currentColor;border-radius:.45rem;margin:1rem 0}
+.elapsed select{max-width:100%}
+.elapsed-axis{position:relative;margin:1.8rem .85rem 1rem;height:2px;background:currentColor}
+.elapsed-axis button{position:absolute;top:50%;transform:translate(-50%,-50%);width:1.35rem;min-width:0;height:1.35rem;min-height:0;border-radius:50%;padding:0;border:2px solid #164640;background:#f5b951}
+.elapsed-axis button:focus{z-index:1;outline:3px solid currentColor}
