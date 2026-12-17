@@ -154,27 +154,28 @@ export function summarize(data) {
     skipped,
   };
 }
-export function match(f, input) {
-  const norm = (s) =>
-    s
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
-  const text = norm(
-    [
-      f.flight,
-      f.carrier,
-      carriers[f.carrier],
-      f.date,
-      f.from,
-      f.to,
-      airports[f.from],
-      airports[f.to],
-    ].join(" "),
-  );
-  return norm(input.trim())
-    .split(/\s+/)
-    .every((word) => text.includes(word));
+const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f.’']/g, "").toLowerCase();
+// The displayed flight number can differ from the carrier's designator.
+// Compare the entire number and optional suffix, without merging departures.
+const numberPattern = /(?:^|\s)([a-z][a-z0-9]|[0-9][a-z])[-\s]?(\d{1,4})([a-z]?)(?=\s|$)/;
+function flightKey(match) {
+  return match[1] + String(Number(match[2])) + match[3];
+}
+export function compileSearch(input) {
+  const query = norm(input.trim());
+  const flight = numberPattern.exec(query);
+  const wanted = flight && flightKey(flight);
+  const words = query.replace(numberPattern, " ").split(/\s+/).filter(Boolean);
+  return (f) => {
+    if (wanted) {
+      const actual = numberPattern.exec(norm(f.flight));
+      if (!actual || flightKey(actual) !== wanted) return false;
+    }
+    if (!words.length) return true;
+    const text = norm([f.flight, f.carrier, carriers[f.carrier], f.date, f.from,
+      f.to, airports[f.from], airports[f.to]].join(" "));
+    return words.every((word) => text.includes(word));
+  };
 }
 
 // Keep public outcomes together by decision. Identical displayed rows retain

@@ -3,9 +3,9 @@ import {
   carriers,
   official,
   summarize,
-  match,
+  compileSearch,
   statements, outcomeSummary, outcomeLabel, controlLabel,
-} from "./model.mjs?v=outcomes";
+} from "./model.mjs?v=flight-search";
 const $ = (id) => document.getElementById(id);
 const node = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -63,8 +63,9 @@ const decisions=f=>f.count ?? f.all.decisions;
 function list(pageChange=false) {
   if(!current) return;
   const term=$("search").value.trim(),year=$("year").value,sort=$("sort").value;
+  const matches=compileSearch(term);
   const flights=current.departures.filter(f=>(!year||f.date.startsWith(year)) &&
-    ($("scope").value==="all"||decisions(f)>1) && (!term||match(f,term)));
+    ($("scope").value==="all"||decisions(f)>1) && (!term||matches(f)));
   flights.sort((a,b)=>(sort==="last"?(b.last||"").localeCompare(a.last||""):sort==="count"?decisions(b)-decisions(a):0)
     || b.date.localeCompare(a.date) || decisions(b)-decisions(a) || a.key.localeCompare(b.key));
   if(!pageChange) offset=Math.max(0,Math.floor(flights.findIndex(f=>f.key===key)/100)*100);

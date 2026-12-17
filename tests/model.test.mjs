@@ -2,7 +2,7 @@ import {gunzipSync} from "node:zlib";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { summarize, match, official, outcomeSummary } from "../web/model.mjs";
+import { summarize, compileSearch, official, outcomeSummary } from "../web/model.mjs";
 import { collect, reportingWindow } from "../scripts/refresh.mjs";
 const archive = JSON.parse(
   gunzipSync(readFileSync(new URL("../web/archive.json.gz", import.meta.url))),
@@ -52,7 +52,7 @@ test("Snapshot checks and source URL", () => {
   assert.equal(archive.orders,archive.departures.reduce((sum,f)=>sum+f.all.orders,0));
   assert.ok(archive.departures.every(f=>f.date<=f.first && f.first<=f.last && f.first>=archive.start && f.last<=archive.end));
   assert.equal(flight.cases.length, 26);
-  assert.ok(match(flight, "montreal fll"));
+  assert.ok(compileSearch("montreal fll")(flight));
   assert.equal(
     new URL(official("F81100", "2024-01-27", true)).searchParams.get(
       "ReturnAllData",
@@ -110,4 +110,18 @@ import {completionDays} from "../web/model.mjs";
 test("elapsed days deduplicate repeated orders and omit conflicting or earlier dates",()=>{
  const row=(id,...dates)=>({id,items:dates.map(date=>({date}))});
  assert.deepEqual(completionDays("2024-02-28",[row("a","2024-03-01","2024-03-01"),row("b","2024-01-01"),row("c","2024-03-01","2024-04-01"),row("d",null)]),[{id:"a",date:"2024-03-01",days:2}]);
+});
+
+test("a full number excludes longer flights while preserving city and date constraints", () => {
+  const row={flight:"AC186",carrier:"LH",from:"YVR",to:"YYZ",date:"2025-05-01"};
+  for(const q of ["AC186","AC 186","yvr ac-186","AC0186 Toronto 2025-05-01"]){
+    const matches=compileSearch(q);
+    assert.ok(matches(row));
+    assert.ok(matches({...row,flight:"AC 186"}));
+    for(const flight of ["AC1865","AC186A","WS186","AC18"]) assert.ok(!matches({...row,flight}));
+  }
+  assert.ok(!compileSearch("AC186 2024-02-01")(row));
+  assert.ok(compileSearch("F8 1100")({...row,flight:"F81100"}));
+  assert.ok(compileSearch("St John's")({...row,to:"YYT"}));
+  assert.ok(compileSearch("LH 2025-05-01")(row));
 });

@@ -6,6 +6,7 @@ import os
 import json
 import shutil
 import tempfile
+import re
 import threading
 from playwright.sync_api import sync_playwright
 
@@ -46,6 +47,13 @@ def main():
                 page.locator(".answer button").click()
                 assert "decisionNumber=" in page.locator(".decisions a").first.get_attribute("href")
                 page.select_option("#scope","all")
+                page.select_option("#year", "")
+                for query in ("AC186", "AC 186", "ac-186"):
+                    page.locator("#search").fill(query)
+                    choices = page.locator("#departure option").all_text_contents()
+                    expected = [d for d in data["departures"] if re.fullmatch(r"AC[ -]?0*186",d["flight"],re.I)]
+                    assert len(choices)==min(100,len(expected)) and choices, (query, errors)
+                    assert all(re.fullmatch(r"AC[ -]?0*186",row.split(" · ")[1],re.I) for row in choices)
                 page.locator("#search").fill("nonesuch")
                 assert "No matching" in page.locator("#result").inner_text()
                 page.locator("summary").click()

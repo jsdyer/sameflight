@@ -6,7 +6,7 @@
     <meta name="description" content="{{DESCRIPTION}}" />
     <title>Flight complaint outcomes, dismissals and compensation · Same Flight</title>
     <meta name="theme-color" content="#172854"><link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs?v=cta-refresh"></script>
+    <script type="module" src="./app.mjs?v=flight-search"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/sameflight/">
 </head>
@@ -45,9 +45,11 @@
               type="search"
               id="search"
               placeholder="Flight, airport, city or date"
+              aria-describedby="search-note"
               autocomplete="off" /></label
           ><label>Departure<select id="departure"></select></label>
         </div>
+        <p id="search-note" class="meta">Use the full flight number, such as AC186 or AC 186. Add a city or date to narrow the list.</p>
         <div class="quick"><button type="button" id="prev">Previous 100</button><button type="button" id="next">Next 100</button></div>
         <p id="coverage" class="meta" aria-live="polite">
           Loading departure summaries…
