@@ -54,7 +54,23 @@ def main():
                     expected = [d for d in data["departures"] if re.fullmatch(r"AC[ -]?0*186",d["flight"],re.I)]
                     assert len(choices)==min(100,len(expected)) and choices, (query, errors)
                     assert all(re.fullmatch(r"AC[ -]?0*186",row.split(" · ")[1],re.I) for row in choices)
+                if has_ac186:
+                    page.locator("#search").fill("AC186 2025-05-01")
+                    page.select_option("#origin", "YYZ")
+                    page.select_option("#destination", "YVR")
+                    page.click("#reverse")
+                    assert page.input_value("#departure") == "AC-AC186-2025-05-01-YVR-YYZ"
+                    page.locator("#search").press("Enter")
+                    page.wait_for_selector("#result:focus")
+                    assert "origin=YVR" in page.url and "destination=YYZ" in page.url
+                    page.reload()
+                    page.wait_for_selector(".board")
+                    assert page.input_value("#origin") == "YVR"
+                    assert page.input_value("#destination") == "YYZ"
+                    page.click("#clear")
+                    assert page.input_value("#origin") == page.input_value("#destination") == ""
                 page.locator("#search").fill("nonesuch")
+                assert page.locator("#show").is_disabled()
                 assert "No matching" in page.locator("#result").inner_text()
                 page.locator("summary").click()
                 row={"flightInfoLong":"F8-F81100-2024-01-27-YUL-FLL","airlineCode":"F8","flightNumber":"F81100","flightDateString":"2024-01-27","decisionNumber":"TEST","issueTier1En":"Flight Disruption","orderStatementEn":"Dismissed"}
@@ -62,6 +78,9 @@ def main():
                 page.locator("#file").set_input_files({"name":"sample.json","mimeType":"application/json","buffer":json.dumps({"aaData":rows}).encode()})
                 page.wait_for_selector("#reset:visible")
                 assert [n.inner_text() for n in page.locator(".counts strong").all()] == ["2","3"]
+                page.select_option("#origin", "YUL")
+                assert "origin=YUL" not in page.url
+                assert page.locator("#destination option").count() == 3
                 page.select_option("#statement","Dismissed")
                 assert page.locator(".decisions article").count()==2
                 assert "refund" in page.inner_text(".decisions").lower()

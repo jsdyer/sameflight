@@ -125,3 +125,15 @@ test("a full number excludes longer flights while preserving city and date const
   assert.ok(compileSearch("St John's")({...row,to:"YYT"}));
   assert.ok(compileSearch("LH 2025-05-01")(row));
 });
+
+test("the airport pair is directional and can be combined with a search", () => {
+  const outbound = {flight:"AC186", carrier:"AC", from:"YVR", to:"YYZ", date:"2025-05-01"};
+  const inbound = {...outbound, from:"YYZ", to:"YVR"};
+  assert.ok(compileSearch("", "YVR")(outbound));
+  assert.ok(compileSearch("", "", "YVR")(inbound));
+  const matches = compileSearch("AC 186 2025-05-01", "YVR", "YYZ");
+  assert.ok(matches(outbound));
+  assert.ok(!matches(inbound));
+  assert.ok(!matches({...outbound, flight:"AC1865"}));
+  assert.ok(!matches({...outbound, date:"2025-04-30"}));
+});

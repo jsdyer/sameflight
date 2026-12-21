@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="{{DESCRIPTION}}" />
     <title>Flight complaint outcomes, dismissals and compensation · Same Flight</title>
-    <meta name="theme-color" content="#172854"><link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs?v=flight-search"></script>
+    <meta name="theme-color" content="#10213a"><link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs?v=flight-route"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/sameflight/">
 </head>
@@ -17,44 +17,59 @@
         ><b>Transport records</b>
       </div>
       <div class="lead">
-        <h1>{{TITLE}}</h1>
-        <p>
-          See whether the Canadian Transportation Agency dismissed a complaint, ordered payment or did both on the same departure.
-        </p>
+        <div class="lead-copy">
+          <h1>{{TITLE}}</h1>
+          <p>See whether the Canadian Transportation Agency dismissed a complaint, ordered payment or did both on the same departure.</p>
+        </div>
+        <a class="bag" href="./departures/ac186-2025-05-01/" aria-label="Read the archived AC186 report from Vancouver to Toronto on May 1, 2025">
+          <span>Explore AC186 ↗</span>
+        </a>
       </div>
     </header>
     <main>
+      <div class="desk">
       <section class="lookup" aria-labelledby="lookup-title">
-        <h2 id="lookup-title" tabindex="-1">What happened to the complaints?</h2>
-        <div id="examples">
-          <a href="./departures/ac186-2025-05-01/"><strong>Three dismissals, four rows</strong>Air Canada AC186 · Vancouver to Toronto · May 1, 2025</a>
-          <a href="./departures/ws1877-2024-01-27/"><strong>A payment order and a dismissal together</strong>WestJet WS1877 · Kahului to Vancouver · January 27, 2024</a>
-          <a href="./departures/f81100-2024-01-27/"><strong>Different outcomes on one flight</strong>Flair F81100 · Montréal to Fort Lauderdale · January 27, 2024</a>
-        </div>
-        <p id="dates"></p><p id="recent-years"></p>
-        <p><a href="./departures/">Browse by departure year</a> · <a href="#import">Look up another flight at the CTA</a></p>
-        <div class="quick"><button type="button" id="newest">Newest reported flight</button><button type="button" id="several">Newest with multiple decisions</button><button type="button" id="recent">Latest completed decision</button></div>
+        <h2 id="lookup-title" tabindex="-1">Find a departure</h2>
+        <div class="pass">
+          <div class="flight-input">
+            <label for="search">Search the collection</label>
+            <input type="search" id="search" placeholder="Flight, carrier, city or date"
+              aria-describedby="search-note" autocomplete="off">
+            <button type="button" id="clear">Clear filters</button>
+          </div>
+          <p id="search-note" class="meta">Try AC186 or AC 186. Add a city or date, such as 2025-05-01. Use the airports below to choose a direction.</p>
+          <div class="airports">
+            <label>From<select id="origin"><option value="">Any origin</option></select></label>
+            <button type="button" id="reverse" aria-label="Swap origin and destination" title="Swap origin and destination" disabled>⇄</button>
+            <label>To<select id="destination"><option value="">Any destination</option></select></label>
+          </div>
         <div class="searchline">
           <label>Flight year<select id="year"><option value="">All years</option></select></label>
           <label>Include<select id="scope"><option value="all">All departures</option><option value="multiple">Two or more decisions</option></select></label>
           <label>Sort by<select id="sort"><option value="date">Newest flight</option><option value="last">Latest completion</option><option value="count">Most decisions</option></select></label>
         </div>
-        <div class="searchline">
-          <label
-            >Search the collection<input
-              type="search"
-              id="search"
-              placeholder="Flight, airport, city or date"
-              aria-describedby="search-note"
-              autocomplete="off" /></label
-          ><label>Departure<select id="departure"></select></label>
-        </div>
-        <p id="search-note" class="meta">Use the full flight number, such as AC186 or AC 186. Add a city or date to narrow the list.</p>
-        <div class="quick"><button type="button" id="prev">Previous 100</button><button type="button" id="next">Next 100</button></div>
+          <div class="selection">
+            <label>Departure<select id="departure"></select></label>
+            <button type="button" id="show" disabled>See decisions ↓</button>
+          </div>
+        <div class="quick pages"><button type="button" id="prev">Previous 100</button><button type="button" id="next">Next 100</button></div>
         <p id="coverage" class="meta" aria-live="polite">
           Loading departure summaries…
         </p>
+        </div>
+        <div class="quick jumps"><button type="button" id="newest">Newest reported flight</button><button type="button" id="several">Newest with multiple decisions</button><button type="button" id="recent">Latest completed decision</button></div>
       </section>
+      <aside class="edition" aria-label="Collection dates and archived examples">
+        <h2>Inside the archive</h2>
+        <p id="dates"></p><p id="recent-years"></p>
+        <p><a href="./departures/">Browse by departure year</a> · <a href="#import">Look up another flight at the CTA</a></p>
+        <div id="examples">
+          <a href="./departures/ac186-2025-05-01/"><strong>Three dismissals, four rows</strong>Air Canada AC186 · Vancouver to Toronto · May 1, 2025</a>
+          <a href="./departures/ws1877-2024-01-27/"><strong>A payment order and a dismissal together</strong>WestJet WS1877 · Kahului to Vancouver · January 27, 2024</a>
+          <a href="./departures/f81100-2024-01-27/"><strong>Different outcomes on one flight</strong>Flair F81100 · Montréal to Fort Lauderdale · January 27, 2024</a>
+        </div>
+      </aside>
+      </div>
       <section
         id="result" tabindex="-1"
         aria-label="Departure comparison"

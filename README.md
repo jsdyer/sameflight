@@ -8,6 +8,12 @@ Search by carrier, flight number, airport, city or departure date. Compare disti
 Search for AC186 or AC 186 to see that flight across dates. Add YVR or 2025-05-01 to narrow the list. Full flight numbers exclude longer ones such as AC1865. Open the archived Air Canada AC186 report for Vancouver to Toronto on May 1, 2025. All three decisions show dismissals. The agency lists one decision twice with the same public details, giving four rows. Try WestJet WS1877 to see how one decision can order payment and also dismiss an item. The timeline measures days from the flight to each published completion. It includes any time before filing.
 <!-- /coolcode:guide -->
 
+## Choose a direction
+
+Set **From**, **To** or both to narrow the collection by the reported airport codes. Try YVR to YYZ with `AC 186`, then swap the airports to check the reverse direction. Switch the departure, press **See decisions** or use Enter in the search field to jump to the selected result. **Clear filters** starts a fresh search in the current collection.
+
+The address for a matching published departure preserves the airports, year, scope, sort order and departure key. The text you type stays out of the link. The airport lists come from the current collection, including when you import a local export. Imported routes stay in the browser. The illustrated baggage tag links to the archived AC186 example, independently of the current search.
+
 ## Permanent departure reports
 
 Read [AC186](https://coolcode.ca/sameflight/departures/ac186-2025-05-01/), [WS1877](https://coolcode.ca/sameflight/departures/ws1877-2024-01-27/) or [F81100](https://coolcode.ca/sameflight/departures/f81100-2024-01-27/) without JavaScript. The reports preserve the December 4, 2026 examples in `scripts/example-departures.json`. Each report links to the agency and to the interactive filters while that departure appears in the current archive. The offline build requires Node 20+ and Python 3.

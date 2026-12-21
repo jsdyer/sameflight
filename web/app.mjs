@@ -5,7 +5,7 @@ import {
   summarize,
   compileSearch,
   statements, outcomeSummary, outcomeLabel, controlLabel,
-} from "./model.mjs?v=flight-search";
+} from "./model.mjs?v=flight-route";
 const $ = (id) => document.getElementById(id);
 const node = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -47,6 +47,12 @@ function controls(initial=false) {
   $("year").value=initial && years.includes(params.get("year")) ? params.get("year") : "";
   $("scope").value=initial && params.get("scope")==="multiple" ? "multiple":"all";
   $("sort").value=initial && ["last","count"].includes(params.get("sort")) ? params.get("sort"):"date";
+  const codes = [...new Set(current.departures.flatMap(f => [f.from, f.to]))].sort();
+  for (const id of ["origin", "destination"]) {
+    $(id).replaceChildren(choice("", "Any " + id), ...codes.map(code =>
+      choice(code, airports[code] ? code + " · " + airports[code] : code)));
+    if (initial && codes.includes(params.get(id))) $(id).value = params.get(id);
+  }
   $("dates").textContent=current===snapshot ?
     "Latest reported flight · "+date(current.latestFlight)+". Latest included decision completion · "+date(current.latestCompletion)+
     ". The CTA table covers decisions from "+date(current.start)+" through "+date(current.end)+". Older flights can have much newer decisions. The export does not give individual posting dates." :
@@ -63,9 +69,11 @@ const decisions=f=>f.count ?? f.all.decisions;
 function list(pageChange=false) {
   if(!current) return;
   const term=$("search").value.trim(),year=$("year").value,sort=$("sort").value;
-  const matches=compileSearch(term);
+  const origin = $("origin").value, destination = $("destination").value;
+  $("reverse").disabled = origin === destination;
+  const matches=compileSearch(term, origin, destination);
   const flights=current.departures.filter(f=>(!year||f.date.startsWith(year)) &&
-    ($("scope").value==="all"||decisions(f)>1) && (!term||matches(f)));
+    ($("scope").value==="all"||decisions(f)>1) && matches(f));
   flights.sort((a,b)=>(sort==="last"?(b.last||"").localeCompare(a.last||""):sort==="count"?decisions(b)-decisions(a):0)
     || b.date.localeCompare(a.date) || decisions(b)-decisions(a) || a.key.localeCompare(b.key));
   if(!pageChange) offset=Math.max(0,Math.floor(flights.findIndex(f=>f.key===key)/100)*100);
@@ -74,11 +82,13 @@ function list(pageChange=false) {
   $("departure").replaceChildren(...visible.map(f=>choice(f.key,
     f.date+" · "+f.flight+" · "+f.from+"–"+f.to+" · "+decisions(f)+" decision"+(decisions(f)===1?"":"s")+
     (sort==="last"?" · completed "+(f.last||"unknown"):""))));
-  $("departure").disabled=!visible.length;
+  $("show").disabled = $("departure").disabled = !visible.length;
+  $("show").textContent = visible.length ? "See decisions ↓" : "No matches";
+  if (!visible.length) $("departure").append(choice("", "No matching departures"));
   $("departure").value=key;
   if(current===snapshot && key && location.hash!=="#import") {
     const url=new URL(location.href);
-    for(const id of ["year","scope","sort"]) {
+    for(const id of ["year","scope","sort","origin","destination"]) {
       const value=$(id).value;
       if(value && value!=="all" && value!=="date") url.searchParams.set(id,value);
       else url.searchParams.delete(id);
@@ -95,13 +105,31 @@ function list(pageChange=false) {
     number(current.orders)+" order rows overall.";
   render();
 }
-for(const id of ["scope","sort","year"]) $(id).onchange=()=>{key=issue=statement="";list();};
-for(const id of ["newest","several","recent"]) $(id).onclick=()=>{
+for(const id of ["scope","sort","year","origin","destination"]) $(id).onchange=()=>{key=issue=statement="";list();};
+$("reverse").onclick = () => {
+  const from = $("origin"), to = $("destination");
+  [from.value, to.value] = [to.value, from.value];
+  key = issue = statement = "";
+  list();
+};
+$("show").onclick = () => {
+  if (!key) return;
+  $("result").focus({preventScroll:true});
+  $("result").scrollIntoView({block:"start"});
+};
+$("search").onkeydown = event => {
+  if (event.key === "Enter" && !event.isComposing) {
+    event.preventDefault();
+    $("show").click();
+  }
+};
+for(const id of ["newest","several","recent","clear"]) $(id).onclick=()=>{
   if(!current)return;
-  $("year").value=$("search").value="";
+  $("origin").value=$("destination").value=$("year").value=$("search").value="";
   $("scope").value=id==="several"?"multiple":"all";
   $("sort").value=id==="recent"?"last":"date";
-  jump=true;key=issue=statement="";list();
+  jump=id!=="clear";key=issue=statement="";list();
+  if (id === "clear") $("search").focus();
 };
 $("prev").onclick=()=>{offset-=100;key=issue=statement="";list(true);};
 $("next").onclick=()=>{offset+=100;key=issue=statement="";list(true);};
@@ -200,11 +228,12 @@ async function render() {
   let f=current.departures.find(item=>item.key===key);
   out.replaceChildren();
   if (!f) {
+    jump=false;
     out.append(
       node("h2", "No matching departures"),
       node(
         "p",
-        "Try an airport code or a shorter search. Use the official lookup below to search beyond this collection.",
+        "Try swapping the airports, removing a filter or shortening your search. Use the official lookup below to search beyond this collection.",
       ),
     );
     return;

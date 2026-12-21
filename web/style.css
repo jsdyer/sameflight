@@ -1,11 +1,12 @@
 :root {
-  --ink: #172e3b;
-  --line: #b7c6c8;
-  --paper: #f5f7f4;
-  --cyan: #b8f6e7;
-  --blue: #123d50;
-  --teal: #146c68;
-  font-family: Inter, Arial, sans-serif;
+  --ink: #10213a;
+  --line: #bdc5cd;
+  --paper: #f5f4ee;
+  --cyan: #ffcf4a;
+  --blue: #10213a;
+  --teal: #285369;
+  --mono: "Courier New", monospace;
+  font-family: Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
   font-size: 16px;
@@ -17,19 +18,20 @@ body {
   margin: 0;
 }
 a {
-  color: #075f66;
+  color: #18517d;
   text-underline-offset: 3px;
 }
 header {
-  background: #143b4a;
+  background: var(--ink);
   color: #f6fffe;
-  padding: 1.2rem max(5vw, calc((100vw - 1000px) / 2)) 2.5rem;
-  border-bottom: 5px solid #81d8c5;
+  padding: 1rem max(4vw, calc((100vw - 1140px) / 2)) 1rem;
+  border-bottom: 5px solid var(--cyan);
 }
 .top {
   font-size: 0.86rem;
   display: flex;
-  gap: 0.7rem;
+  gap: .7rem;
+  flex-wrap: wrap;
   align-items: center;
 }
 .top a {
@@ -43,37 +45,53 @@ header {
   opacity: 0.6;
 }
 .lead {
-  display: flex;
-  gap: 3rem;
-  align-items: end;
-  margin-top: 2.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-top: .3rem;
 }
 .lead h1 {
-  font-family: "Arial Black", Arial, sans-serif;
-  letter-spacing: -0.08em;
-  line-height: 0.95;
-  font-size: clamp(3.6rem, 8vw, 6.25rem);
-  margin: 0;
-  white-space: nowrap;
+  font: 800 italic clamp(2.8rem, 6.5vw, 5.4rem)/1 Arial, sans-serif;
+  letter-spacing: -.06em;
+  margin: 0 0 .5rem;
 }
 .lead p {
-  line-height: 1.5;
-  max-width: 31ch;
+  line-height: 1.45;
+  font-size: clamp(1rem, 1.4vw, 1.14rem);
+  max-width: 55ch;
   margin: 0;
-  font-size: 1.08rem;
+}
+.bag {
+  aspect-ratio: 472 / 278;
+  background: url(./tags.svg) no-repeat top center/contain;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  gap: .45rem;
+  color: var(--cyan);
+  font: bold .9rem/1 var(--mono);
+}
+.bag:hover {color: white}
+.top a:nth-child(2) {display: flex; align-items: center; gap: .55rem}
+.top a:nth-child(2)::before {
+  content: "";
+  width: 36px;
+  height: 36px;
+  background: url(./mark.svg) center/contain no-repeat;
 }
 main,
 footer {
-  width: min(1000px, 90%);
+  width: min(1140px, 92%);
   margin: auto;
 }
 h2 {
   letter-spacing: -0.045em;
 }
 main {
-  padding: 1.5rem 0 2rem;
+  padding: 1.3rem 0 2rem;
 }
-.lookup h2 {
+.lookup h2, .edition h2 {
   margin: 0.2rem 0 1rem;
 }
 .searchline,
@@ -111,6 +129,7 @@ button {
   cursor: pointer;
   width: auto;
   font-weight: 700;
+  min-height: 44px;
 }
 button:focus-visible,
 a:focus-visible,
@@ -127,11 +146,12 @@ select:focus-visible {
 }
 .board {
   position: relative;
-  background: #174653;
+  background: var(--ink);
   color: white;
   padding: 1.55rem clamp(1.2rem, 3vw, 2.5rem);
   border-radius: 0.5rem 0.5rem 0 0;
-  border-bottom: 4px dashed #83beaf;
+  border-bottom: 3px dashed var(--cyan);
+  overflow-wrap: anywhere;
 }
 .label {
   color: var(--cyan);
@@ -146,11 +166,11 @@ select:focus-visible {
   font-size: clamp(2.7rem, 8vw, 5.6rem);
   font-family: "Courier New", monospace;
   line-height: 1;
-  letter-spacing: -0.065em;
+  letter-spacing: -.025em;
   margin: 0.2em 0 0.08em;
 }
 .dash {
-  color: #74bcaf;
+  color: var(--cyan);
   font-size: 0.73em;
   font-weight: 400;
 }
@@ -261,17 +281,6 @@ footer {
   scroll-margin-top: 8px;
 }
 @media (max-width: 640px) {
-  .lead {
-    display: block;
-    margin-top: 1.8rem;
-  }
-  .lead p {
-    margin-top: 1rem;
-    max-width: 37ch;
-  }
-  header {
-    padding-bottom: 1.6rem;
-  }
   .searchline {
     gap: 0.65rem;
   }
@@ -308,11 +317,6 @@ footer {
 .scroll{overflow:auto}
 .scroll table{min-width:43rem}
 .scroll td:last-child a{font-family:inherit}
-#examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
-#examples[hidden]{display:none}
-#examples a{padding:1rem;background:#fff;border:1px solid var(--line);border-radius:.4rem;text-decoration:none;line-height:1.45}
-#examples strong{display:block;text-decoration:underline;margin-bottom:.4rem}
-#examples a:hover{background:#dff4ec}
 #result,#lookup-title{scroll-margin-top:.8rem}
 .answer{background:white;padding:1rem clamp(1rem,3vw,2.5rem);border:1px solid var(--line);border-top:0;border-radius:0 0 .5rem .5rem}
 .answer .eyebrow{font-size:.85rem;font-weight:700;color:var(--teal)}
@@ -323,23 +327,145 @@ footer {
 .decision-item+.decision-item{border-top:1px solid var(--line);padding-top:.7rem;margin-top:.7rem}
 .decision-item p{font-size:.93rem}
 .repeat{color:#345e56}
-@media(max-width:640px){#examples{grid-template-columns:1fr;gap:.45rem}#examples a{padding:.65rem;font-size:.9rem}#examples strong{margin:0}.lead h1{font-size:clamp(2.75rem,14vw,3.6rem)}}
 .worked li{margin:.75rem 0;line-height:1.5}.decisions article h3{margin:0 0 .75rem}
-
-:root{--ink:#192943;--blue:#172854;--cyan:#ffdc82;--teal:#254e91;--line:#bbc8db;--paper:#f4f7fc}
-header{background:#172854;border-color:#ffcc59;padding-block:.8rem 1.25rem}
-.top{flex-wrap:wrap}
-.lead{gap:1.5rem;margin-top:1rem;align-items:center}
-.lead h1,.top a:nth-child(2){display:flex;align-items:center;gap:.6rem}
-.lead h1{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.055em;white-space:normal}
-.lead h1:before,.top a:nth-child(2):before{content:"";width:1.16em;height:1.16em;flex:none;background:url(./mark.svg) center/contain no-repeat}
-.top a:nth-child(2):before{width:36px;height:36px}
-.lead p{max-width:47ch}
-main{padding-top:1rem}
-@media(max-width:740px){.lead{display:grid;gap:.7rem}.lead p{font-size:1rem}}
 
 .elapsed{padding:1rem;border:1px solid currentColor;border-radius:.45rem;margin:1rem 0}
 .elapsed select{max-width:100%}
 .elapsed-axis{position:relative;margin:1.8rem .85rem 1rem;height:2px;background:currentColor}
 .elapsed-axis button{position:absolute;top:50%;transform:translate(-50%,-50%);width:1.35rem;min-width:0;height:1.35rem;min-height:0;border-radius:50%;padding:0;border:2px solid #164640;background:#f5b951}
 .elapsed-axis button:focus{z-index:1;outline:3px solid currentColor}
+
+/* A search slip alongside links to the archived decisions. */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0,2fr) minmax(0,1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-bottom: 1rem;
+}
+.pass {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 0 #15233b13;
+  border-radius: .75rem;
+  padding: clamp(.85rem, 2vw, 1.35rem);
+  border-top: .5rem solid #ffca45;
+}
+.flight-input, .selection, .airports {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .4rem .7rem;
+}
+.airports {
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  margin-bottom: 1rem;
+}
+.flight-input label {grid-column: 1 / -1}
+.pass .searchline {
+  display: grid;
+  grid-template-columns: minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1.1fr);
+  gap: .7rem;
+}
+.pass label {
+  font: 700 .83rem/1.2 var(--mono);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  color: #394b68;
+}
+.pass input, .pass select {
+  font: 500 1rem/1.3 Arial, sans-serif;
+  border-color: #8995a8;
+  min-height: 46px;
+}
+#search-note {margin: .45rem 0 1.1rem}
+#reverse, #clear, .jumps button {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid #a3afbd;
+}
+#reverse {
+  font-size: 1.55rem;
+  line-height: 1;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 0;
+}
+#show, #clear {min-height: 46px}
+#show {background: #ffcf4a; color: var(--ink); border-color: #eaad20}
+button:disabled {opacity: .64; cursor: default}
+#reverse:enabled:hover, #clear:enabled:hover, .jumps button:hover {background: #fff1c2}
+button:enabled:hover, #show:enabled:hover {text-decoration: underline; text-underline-offset: .22rem}
+.selection {
+  border-top: 2px dashed var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+}
+#coverage {margin: .65rem 0 0}
+.pages:not(:has(button:not([hidden]))) {margin: 0}
+.jumps {margin-top: 1.2rem}
+.edition {line-height: 1.48; font-size: .93rem; color: #354455}
+.edition h2 {font-size: 1.5rem; line-height: 1.15; color: var(--ink)}
+#recent-years {font: bold .86rem/1.5 var(--mono)}
+#examples {
+  display: grid;
+  gap: .6rem;
+}
+#examples[hidden] {display: none}
+#examples a {
+  display: block;
+  background: white;
+  color: var(--ink);
+  text-decoration: none;
+  padding: .7rem .95rem;
+  border: 1px solid var(--line);
+  border-left: .35rem solid var(--ink);
+  border-radius: .35rem;
+  font-size: .88rem;
+}
+#examples a:hover {background: #ffedbe}
+#examples strong {display: block; text-decoration: underline; margin-bottom: .2rem; font-size: .98rem}
+@media(min-width: 700px) {
+  .board::after {
+    content: "";
+    position: absolute;
+    top: 20%;
+    right: 2rem;
+    height: 60%;
+    width: 12%;
+    background: repeating-linear-gradient(to right, #fff9e7 0 2px, transparent 2px 6px,
+      #fff9e7 6px 10px, transparent 10px 13px, #fff9e7 13px 14px, transparent 14px 18px);
+  }
+  .board {padding-right: 19%}
+}
+@media(max-width: 1040px) {
+  .desk {grid-template-columns: minmax(0,1fr)}
+  #examples {grid-template-columns: repeat(3,minmax(0,1fr))}
+}
+@media(max-width: 740px) {
+  .lead {position: relative; display: block; margin-top: .75rem}
+  .lead h1 {font-size: 8vw; margin: 0 0 1rem; padding-top: 1.8vw}
+  .lead-copy {padding-top: .1rem}
+  .bag {position: absolute; top: 0; right: 0; width: 26%; background-position: center}
+  .bag span {position: absolute; clip-path: inset(50%)}
+  #examples {grid-template-columns: 1fr}
+  .pass .searchline {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .pass .searchline label:nth-child(2) {grid-column: 1 / -1; grid-row: 2}
+  .pass select {padding-inline: .45rem}
+  .selection {grid-template-columns: minmax(0,1fr)}
+  .jumps {gap: .4rem}
+  .jumps button {flex: 1 1 10rem}
+  .jumps button:nth-child(2) {order: 3}
+  .flight-input, .airports {column-gap: .4rem}
+  #clear {font-size: .88rem; padding-inline: .45rem}
+  #reverse {width: 44px}
+  .airports select {font-size: 1rem}
+  .edition h2 {margin-bottom: .45rem}
+  main {padding-top: 1rem}
+}
+@media(max-width: 430px) {
+  .pass .searchline {grid-template-columns: minmax(0,1fr)}
+  .airports {grid-template-columns: minmax(0,1fr) auto}
+  .airports button {grid-column: 2; grid-row: 1 / 3; align-self: center; transform: rotate(90deg)}
+  .airports label {grid-column: 1}
+}
