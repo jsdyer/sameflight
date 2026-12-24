@@ -86,7 +86,7 @@ function list(pageChange=false) {
   $("show").textContent = visible.length ? "See decisions ↓" : "No matches";
   if (!visible.length) $("departure").append(choice("", "No matching departures"));
   $("departure").value=key;
-  if(current===snapshot && key && location.hash!=="#import") {
+  if(current===snapshot && key && location.hash!=="#import" && location.hash!=="#rates") {
     const url=new URL(location.href);
     for(const id of ["year","scope","sort","origin","destination"]) {
       const value=$(id).value;
@@ -453,7 +453,7 @@ try {
   snapshot = await response.json();
   if (!current) {
     current = snapshot;
-    key=initialKey();jump=Boolean(key && key!=="import");
+    key=location.hash==="#rates"?"":initialKey();jump=Boolean(key && key!=="import");
     controls(true);list();
   }
 } catch {

@@ -6,6 +6,7 @@ Search by carrier, flight number, airport, city or departure date. Compare disti
 
 <!-- coolcode:guide -->
 Search for AC186 or AC 186 to see that flight across dates. Add YVR or 2025-05-01 to narrow the list. Full flight numbers exclude longer ones such as AC1865. Open the archived Air Canada AC186 report for Vancouver to Toronto on May 1, 2025. All three decisions show dismissals. The agency lists one decision twice with the same public details, giving four rows. Try WestJet WS1877 to see how one decision can order payment and also dismiss an item. The timeline measures days from the flight to each published completion. It includes any time before filing.
+Choose Complaints per 100 flights and compare Flair with Porter. Their rates fell from 11.5 and 3.7 in January–March 2026 to 6.2 and 1.5 in April–June. Select a quarter to open each source row.
 <!-- /coolcode:guide -->
 
 ## Choose a direction
@@ -55,3 +56,11 @@ The default build is offline. GitHub Actions runs [Check the CTA decisions expor
 If the CTA changes its listing format, review the published dates and run `node scripts/refresh.mjs START END` with those dates in YYYY-MM-DD format. For a saved, unfiltered CTA export, append its path and UTC retrieval date. Use Node 20 or later. The importer reconciles all three source totals, requires public status, usable identifiers and valid dates, excludes flights before powered aviation or after decision completion, trims outer flight-number whitespace and checks for substantial coverage loss. It records the source SHA-256 and replaces the compressed aggregate snapshot atomically. Keep the original export outside the repository.
 
 Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v`, `python3 scripts/build.py` and `python3 tests/browser_smoke.py` with Playwright Chromium installed. CHROMIUM_PATH can point to a system binary. The build creates status.json, the search index, monthly details, the year directory and sitemap. The browser requests the relevant public month when a departure is selected. Local imports remain in memory. City and airline names supplement a subset of codes. Search by airport or carrier code for full coverage. Push to main to publish through GitHub Pages.
+
+## Complaints per 100 flights
+
+[Compare quarterly rates](https://coolcode.ca/sameflight/#rates). This standalone view uses the [CTA carrier tables](https://otc-cta.gc.ca/eng/air-travel-complaints-100-flights-airline) and their Cirium flight denominators, separately from the monthly decision check. It includes both Canadian and foreign airlines. Eligibility requires at least 100 flights overall and at least one complaint per 100 flights in a quarter. The counts exclude accessibility complaints. A submission may still be awaiting review. Rates cannot be reconstructed from departure decisions.
+
+Three reviewed HTML captures are preserved in `data/airline-rates/`. A later release can change earlier observations. For example, Air Canada in July–September 2025 moved from 4.3 to 4.4 per 100 flights between two editions. The change list compares adjacent saved releases only where airline name, table and quarter match. Dashes and N/A stay missing.
+
+For each quarterly review, save the new publisher HTML using `gzip -n -c page.html > data/airline-rates/YYYY-MM-checked-YYYY-MM-DD.html.gz`. Add its relative path, final calendar month, retrieval date, original URL, uncompressed SHA-256 and count of airlines in each table to `rate-sources.json`. Run `python3 scripts/airline_rates.py > /tmp/rates.json`. Verify both scopes, the four quarter headings and changed entries before copying the result to `web/airline-rates.json`. Keep earlier captures in Git. Update the reviewed examples, test the site and publish using the normal Pages procedure. The URL records the selected edition, pair and quarter. No flight search text or imported record is included.

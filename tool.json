@@ -1,7 +1,7 @@
 {
   "id": "sameflight",
   "title": "Same Flight",
-  "description": "See what happened to air travel complaints on the same flight. Compare dismissals, compensation, expense reimbursement and refund orders by decision number.",
+  "description": "Compare Canadian air complaint decisions on one departure or compare two airlines by complaints per 100 flights.",
   "category": "explorers",
   "tags": [
     "airlines",
@@ -9,7 +9,10 @@
     "CTA",
     "flight number",
     "compensation",
-    "orders"
+    "orders",
+    "airline complaints",
+    "flights operated",
+    "complaint rates"
   ],
   "icon": "plane",
   "url": "/sameflight/",
@@ -19,7 +22,7 @@
   "data_info": {
     "mode": "mixed",
     "cadence": "Monthly",
-    "detail": "Same Flight checks the Canadian Transportation Agency’s quarterly decisions export, groups eligible rows by departure and shows decision completion dates separately.",
+    "detail": "CTA departure decisions are checked monthly. Separate reviewed airline tables cover quarterly complaint rates from July 2024 through June 2026.",
     "probes": [
       {
         "label": "CTA export retrieved",

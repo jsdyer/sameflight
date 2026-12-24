@@ -1,0 +1,35 @@
+[
+  {
+    "through": "2026-06",
+    "capture": "data/airline-rates/2026-06-checked-2026-12-24.html.gz",
+    "url": "https://otc-cta.gc.ca/eng/node/573846",
+    "retrieved": "2026-12-24",
+    "counts": [
+      5,
+      51
+    ],
+    "sha256": "beab2d8a33be753f6c2ca2d859ab77539abf6370ae7d7676ef25bbe49d5d50db"
+  },
+  {
+    "through": "2025-09",
+    "capture": "data/airline-rates/2025-09-checked-2026-12-24.html.gz",
+    "url": "https://otc-cta.gc.ca/eng/air-travel-complaints-100-flights-airline-october-2024-september-2025",
+    "retrieved": "2026-12-24",
+    "counts": [
+      7,
+      50
+    ],
+    "sha256": "e1cf7f0738ff10a3cfc3b5ca2162af2fe58f8596bf8d97875a39c399ec50d1b2"
+  },
+  {
+    "through": "2025-06",
+    "capture": "data/airline-rates/2025-06-checked-2026-12-24.html.gz",
+    "url": "https://otc-cta.gc.ca/eng/air-travel-complaints-100-flights-airline-july-2024-june-2025",
+    "retrieved": "2026-12-24",
+    "counts": [
+      8,
+      50
+    ],
+    "sha256": "554633bb2b26c6189e0cec1420331ba58aaf0782a4ee4abc12dcd6ad2a6c48b6"
+  }
+]

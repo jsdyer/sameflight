@@ -469,3 +469,41 @@ button:enabled:hover, #show:enabled:hover {text-decoration: underline; text-unde
   .airports button {grid-column: 2; grid-row: 1 / 3; align-self: center; transform: rotate(90deg)}
   .airports label {grid-column: 1}
 }
+
+#flightViews{display:flex;gap:6px;margin-bottom:1.1rem}
+#flightViews button{background:#fff;color:var(--ink);border-color:var(--ink);padding:.72rem}
+#flightViews button[aria-pressed=true]{background:var(--ink);color:var(--cyan)}
+#rates{max-width:920px;margin:auto}
+#rates h2{font-size:clamp(1.65rem,4vw,2.65rem);margin:.6rem 0}
+#rates p{line-height:1.5}
+#rateSelectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#ratePanel{border-radius:12px;background:#10213a;color:#f5f7f7;padding:1rem clamp(.9rem,3vw,2rem);margin-top:1rem}
+#ratePanel>.meta{color:#d4e4eb;line-height:1.5}
+#ratePlot{height:clamp(180px,34vw,275px);position:relative;margin:2.2rem .2rem 4.5rem 1.35rem;background:repeating-linear-gradient(#b3cae85e 0 1px,transparent 1px 50%);border-bottom:1px solid #b3cae85e}
+#ratePlot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ratePlot line{stroke:var(--flight-color);stroke-width:3;vector-effect:non-scaling-stroke}
+#ratePlot line.airline1{stroke-dasharray:6 5}
+.airline0{--flight-color:#ffd354}
+.airline1{--flight-color:#64e3c9}
+#ratePlot .rateColumn{position:absolute;top:0;height:100%;background:transparent;border:0;padding:0;width:25%;border-radius:0;color:white;font:.86rem var(--mono)}
+#ratePlot .rateColumn:is(:hover,[aria-pressed=true]){background:#fff1;box-shadow:inset 0 -4px #fff}
+.rateColumn span{position:absolute;inset:calc(100% + 16px) 0 auto}
+.rateColumn i{position:absolute;left:50%;transform:translate(-50%,-50%);width:19px;height:19px;border:3px solid var(--flight-color);background:#10213a;border-radius:100%}
+.rateColumn i.airline1{border-radius:0;width:10px;height:10px;background:var(--flight-color)}
+.rateTick{position:absolute;right:calc(100% + 4px);font:.86rem var(--mono);transform:translateY(-50%)}
+#rateRead{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;padding-top:1rem;border-top:1px dashed #b3cae86b}
+#rateRead strong{width:100%}
+#rateRead a{color:var(--flight-color);font-weight:700}
+.rateScroll{overflow:auto;margin:.8rem 0}
+#rates table{width:100%;font-variant-numeric:tabular-nums}
+#rates :is(th,td){padding:.6rem;text-align:right;border-bottom:1px solid #bac5ce}
+#rates th:first-child{text-align:left}
+#changedRates{background:white;padding:.85rem;border-left:4px solid #d88815}
+#changedRates summary{cursor:pointer;font-weight:700}
+#revisionList{display:grid;gap:5px;max-height:16rem;overflow:auto}
+#revisionList button{text-align:left;border:1px solid #acc2ce;background:#f0f6f7;color:var(--ink);font-size:.88rem}
+@media(max-width:680px){
+#rateSelectors{grid-template-columns:1fr}
+#ratePlot .rateColumn{font:700 .73rem/1.4 Arial,sans-serif}
+#flightViews button{font-size:.91rem;padding:.65rem .4rem}
+}

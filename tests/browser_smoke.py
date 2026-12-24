@@ -38,6 +38,28 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector(".route")
                 assert latest_year in page.inner_text(".board")
+                for width in (1280, 350):
+                    page.set_viewport_size({"width":width,"height":850})
+                    page.click("#ratesTab")
+                    page.wait_for_selector(".rateColumn")
+                    assert "6.2" in page.inner_text("#rateRead") and "1.5" in page.inner_text("#rateRead")
+                    page.locator('.rateColumn').nth(2).click()
+                    assert "11.5" in page.inner_text("#rateRead")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    page.reload()
+                    page.wait_for_selector("#rateRead a")
+                    assert "11.5" in page.inner_text("#rateRead")
+                    page.click("#revisionCount")
+                    page.locator("#revisionList button").first.click()
+                    assert page.input_value('#airA')=='Air Canada'
+                    page.select_option("#rateEdition","2")
+                    page.select_option("#airB","Air Liaison")
+                    assert "N/A" in page.inner_text("#rateRead")
+                    page.select_option("#rateEdition","0")
+                    page.select_option("#airA","Flair Airlines")
+                    page.select_option("#airB","Porter Airlines")
+                    page.click("#flightsTab")
+                page.set_viewport_size({"width":1280,"height":1000})
                 page.click("#several")
                 page.wait_for_selector(".counts strong")
                 assert page.input_value("#departure") == first_multiple["key"]
@@ -72,7 +94,7 @@ def main():
                 page.locator("#search").fill("nonesuch")
                 assert page.locator("#show").is_disabled()
                 assert "No matching" in page.locator("#result").inner_text()
-                page.locator("summary").click()
+                page.locator("#import summary").click()
                 row={"flightInfoLong":"F8-F81100-2024-01-27-YUL-FLL","airlineCode":"F8","flightNumber":"F81100","flightDateString":"2024-01-27","decisionNumber":"TEST","issueTier1En":"Flight Disruption","orderStatementEn":"Dismissed"}
                 rows = [row, {**row,"orderStatementEn":"Order to refund","issueTier1En":"Baggage"}, {**row,"decisionNumber":"OTHER"}]
                 page.locator("#file").set_input_files({"name":"sample.json","mimeType":"application/json","buffer":json.dumps({"aaData":rows}).encode()})
@@ -88,7 +110,7 @@ def main():
                 assert [n.inner_text() for n in page.locator(".counts strong").all()] == ["1","1"]
                 assert "dismiss" in page.inner_text(".decisions").lower()
                 page.locator("#reset").click()
-                page.locator("summary").click()
+                page.locator("#import summary").click()
                 page.wait_for_selector(".board")
                 assert latest_year in page.inner_text(".board")
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/departures/")

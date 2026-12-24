@@ -6,9 +6,10 @@
     <meta name="description" content="{{DESCRIPTION}}" />
     <title>Flight complaint outcomes, dismissals and compensation · Same Flight</title>
     <meta name="theme-color" content="#10213a"><link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs?v=flight-route"></script>
+    <script type="module" src="./app.mjs?v=airline-rate"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/sameflight/">
+<script type="module" src="./rates.mjs"></script>
 </head>
   <body data-tool="{{TOOL_ID}}">
     <header>
@@ -19,7 +20,7 @@
       <div class="lead">
         <div class="lead-copy">
           <h1>{{TITLE}}</h1>
-          <p>See whether the Canadian Transportation Agency dismissed a complaint, ordered payment or did both on the same departure.</p>
+          <p>See whether the Canadian Transportation Agency dismissed a complaint, ordered payment or did both on the same departure. Or compare complaint rates by airline.</p><p data-coolcode-commitments><small>No CoolCode account · No ads · Filters stay in your browser</small></p>
         </div>
         <a class="bag" href="./departures/ac186-2025-05-01/" aria-label="Read the archived AC186 report from Vancouver to Toronto on May 1, 2025">
           <span>Explore AC186 ↗</span>
@@ -27,6 +28,11 @@
       </div>
     </header>
     <main>
+      <div id="flightViews" role="group" aria-label="Choose a collection">
+        <button id="flightsTab" aria-controls="decisionsPanel" aria-pressed="true">Departure decisions</button>
+        <button id="ratesTab" aria-controls="rates" aria-pressed="false">Complaints per 100 flights</button>
+      </div>
+      <div id="decisionsPanel">
       <div class="desk">
       <section class="lookup" aria-labelledby="lookup-title">
         <h2 id="lookup-title" tabindex="-1">Find a departure</h2>
@@ -145,6 +151,39 @@
           an airline’s complaint rate or predict an individual outcome.
         </p>
       </section>
+      </div>
+      <section id="rates" hidden aria-labelledby="rateTitle">
+        <h2 id="rateTitle">How often did passengers complain?</h2>
+        <p>Choose two airlines. Follow the same four quarters on one scale. Each rate counts complaints submitted to the CTA per 100 flights to, from or within Canada.</p>
+        <p id="rateLoading" role="status">Opening the quarterly tables…</p>
+        <div id="rateTools" hidden>
+          <div id="rateSelectors">
+            <label>Published period<select id="rateEdition"></select></label>
+            <label>● Solid line<select id="airA"></select></label>
+            <label>■ Dashed line<select id="airB"></select></label>
+          </div>
+          <p id="rateNotice" role="status"></p>
+          <div id="ratePanel" tabindex="-1">
+            <span class="meta">Complaints per 100 flights · Choose a quarter to open its source rows</span>
+            <div id="ratePlot" role="group" aria-label="Quarterly rates"></div>
+            <div id="rateRead" aria-live="polite"></div>
+          </div>
+          <div class="rateScroll" tabindex="0" role="region" aria-label="Quarterly values">
+            <table><thead><tr id="flightDates"></tr></thead><tbody id="flightRates"></tbody></table>
+          </div>
+          <p><a id="rateFile">CTA tables</a> · <span id="rateChecked"></span></p>
+          <details id="changedRates" hidden>
+            <summary id="revisionCount"></summary>
+            <p>Open a change to inspect the later figure. We compare the same airline name, table and quarter with the <a id="previousRates">previous saved edition</a>. A missing value becoming available also counts as a change.</p>
+            <div id="revisionList"></div>
+          </details>
+        </div>
+        <h3>What counts as a complaint?</h3>
+        <p>The CTA counts submissions after an unsuccessful attempt to resolve a problem with the airline. A complaint can still be under review and does not establish a violation. Accessibility complaints are excluded. The CTA can revise earlier rates when it identifies incorrect submissions.</p>
+        <p>Cirium supplies flight counts. The tables report rates without raw flight or passenger totals. They include airlines operating at least 100 flights over the reporting period with at least one complaint per 100 flights in one or more quarters. Gaps, dashes and N/A entries have no published rate here. The departure decisions tab uses a separate dataset.</p>
+        <p><a href="https://otc-cta.gc.ca/eng/air-travel-complaints-100-flights-airline">Canadian Transportation Agency · All published tables</a></p>
+      </section>
+      <noscript><a href="https://otc-cta.gc.ca/eng/air-travel-complaints-100-flights-airline">Read the CTA’s airline complaints per 100 flights</a></noscript>
     </main>
     <footer>
       <a href="https://portail-portal.otc-cta.gc.ca/en/listing-8514-decisions"
