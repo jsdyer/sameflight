@@ -1,3 +1,4 @@
+import {isCabin} from './cabin-model.mjs'
 import {quarter, span, revisions, positions} from './rate-model.mjs';
 const $=id=>document.getElementById(id);
 const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
@@ -9,12 +10,21 @@ let snapshots,selected=3;
 const inRates=()=>location.hash==='#rates';
 function activate(rates){
   $('rates').hidden=!rates;
-  $('decisionsPanel').hidden=rates;
-  viewButtons.forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===rates));
+  const play=isCabin()
+  $('cabin').hidden=!play
+  $('cabinTab').setAttribute('aria-pressed',String(play))
+  $('decisionsPanel').hidden=rates||play;
+  viewButtons.forEach((b,i)=>b.setAttribute('aria-pressed',!play&&Boolean(i)===rates));
 }
+$('cabinTab').onclick=()=>{
+  history.pushState(null,'',location.pathname+'#cabin=')
+  activate(false)
+  window.dispatchEvent(new Event('cabinopen'))
+}
+window.addEventListener('hashchange',()=>activate(inRates()))
 viewButtons.forEach((b,i)=>b.onclick=()=>{
   const url=new URL(location.href);
-  url.hash=i?'rates':$('departure').value;
+  url.hash=i?'rates':(($('reset').hidden&&$('departure').value)||'flights');
   if(!i) for(const key of ['airA','airB','edition','quarter'])url.searchParams.delete(key);
   history.pushState(null,'',url);
   activate(Boolean(i));

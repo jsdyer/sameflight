@@ -5,9 +5,20 @@
 Search by carrier, flight number, airport, city or departure date. Compare distinct decisions with the individual order statements published for that departure. Filter by issue and remedy, and open an original decision number or the official table. The table includes dismissals as well as orders awarding compensation, reimbursement or a refund.
 
 <!-- coolcode:guide -->
+Try three flights. Move the slider to predict the outcome, then tap a seat to open the decision. On Flair F81100 from Montréal to Fort Lauderdale, 22 of 26 published decisions ordered compensation for inconvenience. Each seat represents a decision number. The records give neither passenger counts nor proof of payment.
 Search for AC186 or AC 186 to see that flight across dates. Add YVR or 2025-05-01 to narrow the list. Full flight numbers exclude longer ones such as AC1865. Open the archived Air Canada AC186 report for Vancouver to Toronto on May 1, 2025. All three decisions show dismissals. The agency lists one decision twice with the same public details, giving four rows. Try WestJet WS1877 to see how one decision can order payment and also dismiss an item. The timeline measures days from the flight to each published completion. It includes any time before filing.
 Choose Complaints per 100 flights and compare Flair with Porter. Their rates fell from 11.5 and 3.7 in January–March 2026 to 6.2 and 1.5 in April–June. Select a quarter to open each source row.
 <!-- /coolcode:guide -->
+
+## Play a flight
+
+[Make a guess](https://coolcode.ca/sameflight/#cabin=f81100-2024-01-27) or [inspect the F81100 result](https://coolcode.ca/sameflight/#cabin=f81100-2024-01-27&show=1). Try [WestJet](https://coolcode.ca/sameflight/#cabin=ws1877-2024-01-27) for a decision with both a remedy and a dismissal. Try [Air Canada](https://coolcode.ca/sameflight/#cabin=ac186-2025-05-01) for repeated rows. The game uses the three preserved reports, independent of changes to the current collection. Each was checked against the filtered CTA export on December 24, 2026.
+
+Seats follow completion date then decision number. Decisions with missing or ambiguous dates come last. A seat is a symbol for one distinct decision. It has no link to an actual person or a seating assignment. An order and a dismissal in one decision get a single ± symbol. A remedy includes an order for compensation for inconvenience, expenses or a refund. Guesses stay in memory until a reload or restart. A shared result includes only the archived departure key and the reveal flag. The agency links open the CTA’s public table.
+
+Find a flight also offers a plane under the summary for any current or locally imported result. Select an issue or outcome to narrow the matching decisions. Each retains all its published entries. For large lists, the next and previous buttons move through groups of 28. Tap the legend to select an example, or use the arrow keys from a seat.
+
+To expand the game, preserve the reviewed cases and source fields in scripts/example-departures.json, including the unique page slug for each new departure. Add an entry to makeDeck in web/cabin-model.mjs. Check the question against each individual outcome and add a test for its expected answer. The build writes cabin.json from the same records as the static reports. Leave previous slugs intact so shared links continue to open. Run the tests and build steps below and use the normal main deployment.
 
 ## Choose a direction
 

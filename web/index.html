@@ -6,10 +6,11 @@
     <meta name="description" content="{{DESCRIPTION}}" />
     <title>Flight complaint outcomes, dismissals and compensation · Same Flight</title>
     <meta name="theme-color" content="#10213a"><link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs?v=airline-rate"></script>
+    <link rel="stylesheet" href="./cabin.css" />
+    <script type="module" src="./app.mjs?v=cabin"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/sameflight/">
-<script type="module" src="./rates.mjs"></script>
+<script type="module" src="./rates.mjs?v=cabin"></script>
 </head>
   <body data-tool="{{TOOL_ID}}">
     <header>
@@ -20,7 +21,7 @@
       <div class="lead">
         <div class="lead-copy">
           <h1>{{TITLE}}</h1>
-          <p>See whether the Canadian Transportation Agency dismissed a complaint, ordered payment or did both on the same departure. Or compare complaint rates by airline.</p><p data-coolcode-commitments><small>No CoolCode account · No ads · Filters stay in your browser</small></p>
+          <p>One flight can have very different complaint outcomes. <a href="#cabin=f81100-2024-01-27" id="playNow">Try three real flights ↓</a></p><p data-coolcode-commitments><small>No CoolCode account · No ads · Filters stay in your browser</small></p>
         </div>
         <a class="bag" href="./departures/ac186-2025-05-01/" aria-label="Read the archived AC186 report from Vancouver to Toronto on May 1, 2025">
           <span>Explore AC186 ↗</span>
@@ -29,9 +30,21 @@
     </header>
     <main>
       <div id="flightViews" role="group" aria-label="Choose a collection">
-        <button id="flightsTab" aria-controls="decisionsPanel" aria-pressed="true">Departure decisions</button>
-        <button id="ratesTab" aria-controls="rates" aria-pressed="false">Complaints per 100 flights</button>
+        <button id="cabinTab" aria-controls="cabin" aria-pressed="false">Play a flight</button>
+        <button id="flightsTab" aria-controls="decisionsPanel" aria-pressed="true">Find a flight</button>
+        <button id="ratesTab" aria-controls="rates" aria-pressed="false" aria-label="Complaints per 100 flights">Airline rates</button>
       </div>
+      <section id="cabin" hidden aria-labelledby="cabinTitle">
+        <div class="flightStrip">
+          <div><b id="roundFlight"></b><span id="routeFlight"></span></div>
+          <select id="pickFlight" aria-label="Choose a flight"></select>
+        </div>
+        <h2 tabindex="-1" id="cabinTitle">Loading the three departures…</h2>
+        <div id="flightGame"></div>
+        <div id="cabinFoot"></div>
+        <div id="flightSource"></div>
+        <p class="seatNote">The Canadian Transportation Agency’s table gives outcomes and completion dates. It doesn’t show the full reasons, passenger counts, amounts or whether anyone was paid. A remedy can be compensation, reimbursement or a refund.</p>
+      </section>
       <div id="decisionsPanel">
       <div class="desk">
       <section class="lookup" aria-labelledby="lookup-title">

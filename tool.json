@@ -1,7 +1,7 @@
 {
   "id": "sameflight",
   "title": "Same Flight",
-  "description": "Compare Canadian air complaint decisions on one departure or compare two airlines by complaints per 100 flights.",
+  "description": "Guess how Canadian air complaints ended on one flight. Tap a seat to read the decision, find a departure or compare complaint rates by airline.",
   "category": "explorers",
   "tags": [
     "airlines",
@@ -12,7 +12,12 @@
     "orders",
     "airline complaints",
     "flights operated",
-    "complaint rates"
+    "complaint rates",
+    "flight game",
+    "remedies",
+    "dismissals",
+    "air travel quiz",
+    "seat map"
   ],
   "icon": "plane",
   "url": "/sameflight/",

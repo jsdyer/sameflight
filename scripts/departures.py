@@ -25,6 +25,7 @@ def publish(stage):
     shards=defaultdict(dict)
     index=[]
     examples=json.loads(EXAMPLES.read_text(encoding='utf-8'))
+    write(stage/'cabin.json',examples)
     example_pages={f['key']:f['page'] for f in examples['departures']}
     for f in flights:
         years[f['date'][:4]].append(f)

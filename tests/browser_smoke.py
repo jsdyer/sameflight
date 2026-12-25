@@ -36,6 +36,41 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.wait_for_selector("#seatGuess")
+                assert page.locator("#cabin .seat").count()==26
+                page.locator("#seatGuess").fill("22")
+                page.click("#revealFlight")
+                assert "22 of 26" in page.inner_text("#cabinTitle")
+                assert "Exactly" in page.inner_text(".seatSummary")
+                assert page.locator("#cabin .seat.order").count()==22
+                assert "22" not in page.url
+                assert "#cabin=f81100-2024-01-27&show=1" in page.url
+                page.locator("#cabin .seatKey button").last.click()
+                assert "Dismissed" in page.inner_text(".seatDetails")
+                assert "decisionNumber=" in page.locator(".seatDetails a").get_attribute("href")
+                page.locator("#cabin .seat").first.press("ArrowRight")
+                assert "Decision 2 of 26" in page.inner_text(".seatNav")
+                page.reload()
+                page.wait_for_selector("#nextFlight")
+                assert "Exactly" not in page.inner_text(".seatSummary")
+                page.set_viewport_size({"width":320,"height":800})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.click("#nextFlight")
+                page.locator("#seatGuess").fill("1")
+                page.click("#revealFlight")
+                assert "3 of 7" in page.inner_text("#cabinTitle")
+                assert "guess was 1" in page.inner_text(".seatSummary")
+                assert page.locator("#cabin .seat.both").count()==3
+                assert page.locator(".seatEntry").count()>=2
+                page.click("#nextFlight")
+                page.locator("#seatGuess").press("End")
+                page.click("#revealFlight")
+                assert page.locator("#cabin .seat.dismissed").count()==3
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.click("#nextFlight")
+                page.wait_for_selector("#seatGuess")
+                assert page.locator("#cabin .seat").count()==26
+                page.click("#flightsTab")
                 page.wait_for_selector(".route")
                 assert latest_year in page.inner_text(".board")
                 for width in (1280, 350):
@@ -106,6 +141,11 @@ def main():
                 page.select_option("#statement","Dismissed")
                 assert page.locator(".decisions article").count()==2
                 assert "refund" in page.inner_text(".decisions").lower()
+                page.click(".searchPlane summary")
+                page.wait_for_selector(".searchPlane .seat",timeout=4500)
+                assert page.locator(".searchPlane .seat").count()==2
+                assert page.locator(".searchPlane .seat.both").count()==1
+                assert "OTHER" not in page.url and "TEST" not in page.url
                 page.select_option("#issue","Baggage")
                 assert [n.inner_text() for n in page.locator(".counts strong").all()] == ["1","1"]
                 assert "dismiss" in page.inner_text(".decisions").lower()

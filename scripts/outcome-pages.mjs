@@ -47,7 +47,7 @@ for(const f of data.departures){
 <main><section class="answer"><h2>${esc(summary.headline)}</h2>
 ${summary.notes.map(n=>"<p>"+esc(n)+"</p>").join("")}
 <p class="meta">These outcomes apply to this departure. The public table does not give full reasons, passenger counts, award amounts or proof of payment.</p></section>
-<p class="refs">${currentKeys.has(f.key)?link("../../#"+encodeURIComponent(f.key),"See this departure in the current collection"):""}${link(official(f.flight,f.date),"Official CTA results ↗")}${link(official(f.flight,f.date,true),"Agency JSON ↗")}</p>
+<p class="refs">${link("../../#cabin="+f.page+"&show=1","Explore the decisions by plane")}${currentKeys.has(f.key)?link("../../#"+encodeURIComponent(f.key),"See this departure in the current collection"):""}${link(official(f.flight,f.date),"Official CTA results ↗")}${link(official(f.flight,f.date,true),"Agency JSON ↗")}</p>
 <section class="decisions"><h2>Decisions for this departure</h2>
 <p>Each number opens the agency table. A decision can include several outcomes. The dates below show when the agency completed the decisions.</p>
 ${cards}</section>

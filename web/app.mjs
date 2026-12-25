@@ -1,3 +1,5 @@
+import {mapForResult} from './cabin.mjs'
+import {isCabin} from './cabin-model.mjs'
 import {
   completionDays, airports,
   carriers,
@@ -86,7 +88,7 @@ function list(pageChange=false) {
   $("show").textContent = visible.length ? "See decisions ↓" : "No matches";
   if (!visible.length) $("departure").append(choice("", "No matching departures"));
   $("departure").value=key;
-  if(current===snapshot && key && location.hash!=="#import" && location.hash!=="#rates") {
+  if(current===snapshot && key && !isCabin() && location.hash!=="#import" && location.hash!=="#rates") {
     const url=new URL(location.href);
     for(const id of ["year","scope","sort","origin","destination"]) {
       const value=$(id).value;
@@ -380,6 +382,8 @@ async function render() {
     ),
     decisionCards(f),
   );
+  const map=mapForResult(f,issue,statement)
+  if(map)answer.after(map)
   if(jump){
     jump=false;
     out.focus({preventScroll:true});
@@ -453,7 +457,7 @@ try {
   snapshot = await response.json();
   if (!current) {
     current = snapshot;
-    key=location.hash==="#rates"?"":initialKey();jump=Boolean(key && key!=="import");
+    key=location.hash==="#rates"||location.hash==="#flights"||isCabin()?"":initialKey();jump=Boolean(key && key!=="import");
     controls(true);list();
   }
 } catch {
