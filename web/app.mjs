@@ -7,7 +7,7 @@ import {
   summarize,
   compileSearch,
   statements, outcomeSummary, outcomeLabel, controlLabel,
-} from "./model.mjs?v=flight-route";
+} from "./model.mjs";
 const $ = (id) => document.getElementById(id);
 const node = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -451,16 +451,28 @@ $("reset").onclick = () => {
   $("file-status").textContent = "Published collection restored.";
   controls();list();
 };
-try {
-  const response = await fetch("./departures.json?v=reports",{cache:"no-cache"});
-  if (!response.ok) throw Error();
-  snapshot = await response.json();
-  if (!current) {
-    current = snapshot;
-    key=location.hash==="#rates"||location.hash==="#flights"||isCabin()?"":initialKey();jump=Boolean(key && key!=="import");
-    controls(true);list();
+// The quiz and comparison need only their small dedicated datasets.
+let fetching=false;
+async function openFlights() {
+  if (current || fetching || location.hash==="#rates" || isCabin()) return;
+  fetching=true;
+  $("coverage").textContent="Loading departure summaries…";
+  try {
+    const response=await fetch("./departures.json?v=reports",{cache:"no-cache"});
+    if (!response.ok) throw Error();
+    snapshot=await response.json();
+    if (!current) {
+      current=snapshot;
+      key=location.hash==="#rates"||location.hash==="#flights"||isCabin()?"":initialKey();
+      jump=Boolean(key && key!=="import");
+      controls(true);list();
+    }
+  } catch {
+    if (!current) $("coverage").textContent=
+      "The collection could not load. Select Find a flight to try again or import an official export below.";
+  } finally {
+    fetching=false;
   }
-} catch {
-  $("coverage").textContent =
-    "The selected collection could not load. Reload the page or import an official export below.";
 }
+window.addEventListener("flightsopen",openFlights);
+openFlights();

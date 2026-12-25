@@ -14,6 +14,7 @@ function activate(rates){
   $('cabin').hidden=!play
   $('cabinTab').setAttribute('aria-pressed',String(play))
   $('decisionsPanel').hidden=rates||play;
+  if (!rates && !play) window.dispatchEvent(new Event('flightsopen'));
   viewButtons.forEach((b,i)=>b.setAttribute('aria-pressed',!play&&Boolean(i)===rates));
 }
 $('cabinTab').onclick=()=>{

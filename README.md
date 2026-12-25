@@ -10,6 +10,8 @@ Search for AC186 or AC 186 to see that flight across dates. Add YVR or 2025-05-0
 Choose Complaints per 100 flights and compare Flair with Porter. Their rates fell from 11.5 and 3.7 in January–March 2026 to 6.2 and 1.5 in April–June. Select a quarter to open each source row.
 <!-- /coolcode:guide -->
 
+The opening quiz and airline comparison work without downloading the full departure index. **Find a flight**, a direct departure link or an airport or year filter loads that index on demand. The selected month supplies the individual decisions.
+
 ## Play a flight
 
 [Make a guess](https://coolcode.ca/sameflight/#cabin=f81100-2024-01-27) or [inspect the F81100 result](https://coolcode.ca/sameflight/#cabin=f81100-2024-01-27&show=1). Try [WestJet](https://coolcode.ca/sameflight/#cabin=ws1877-2024-01-27) for a decision with both a remedy and a dismissal. Try [Air Canada](https://coolcode.ca/sameflight/#cabin=ac186-2025-05-01) for repeated rows. The game uses the three preserved reports, independent of changes to the current collection. Each was checked against the filtered CTA export on December 24, 2026.

@@ -7,10 +7,14 @@
     <title>Flight complaint outcomes, dismissals and compensation · Same Flight</title>
     <meta name="theme-color" content="#10213a"><link rel="icon" type="image/svg+xml" href="./mark.svg"><link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./cabin.css" />
-    <script type="module" src="./app.mjs?v=cabin"></script>
+    <link rel="modulepreload" href="./model.mjs" />
+    <link rel="modulepreload" href="./cabin.mjs" />
+    <link rel="modulepreload" href="./cabin-model.mjs" />
+    <link rel="modulepreload" href="./rate-model.mjs" />
+    <script type="module" src="./app.mjs?v=on-demand"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/sameflight/">
-<script type="module" src="./rates.mjs?v=cabin"></script>
+<script type="module" src="./rates.mjs?v=on-demand"></script>
 </head>
   <body data-tool="{{TOOL_ID}}">
     <header>

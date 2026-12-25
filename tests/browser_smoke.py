@@ -34,6 +34,8 @@ def main():
                 browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
+                loads = []
+                page.on("request",lambda req:loads.append(req.url) if "/departures.json" in req.url else None)
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector("#seatGuess")
@@ -70,8 +72,10 @@ def main():
                 page.click("#nextFlight")
                 page.wait_for_selector("#seatGuess")
                 assert page.locator("#cabin .seat").count()==26
+                assert not loads, "The quiz must not fetch the departure collection"
                 page.click("#flightsTab")
                 page.wait_for_selector(".route")
+                assert len(loads)==1
                 assert latest_year in page.inner_text(".board")
                 for width in (1280, 350):
                     page.set_viewport_size({"width":width,"height":850})
@@ -81,8 +85,10 @@ def main():
                     page.locator('.rateColumn').nth(2).click()
                     assert "11.5" in page.inner_text("#rateRead")
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    loads.clear()
                     page.reload()
                     page.wait_for_selector("#rateRead a")
+                    assert not loads, "The airline table is independent of the departure collection"
                     assert "11.5" in page.inner_text("#rateRead")
                     page.click("#revisionCount")
                     page.locator("#revisionList button").first.click()
@@ -94,6 +100,8 @@ def main():
                     page.select_option("#airA","Flair Airlines")
                     page.select_option("#airB","Porter Airlines")
                     page.click("#flightsTab")
+                    page.wait_for_selector(".route")
+                    assert len(loads)==1
                 page.set_viewport_size({"width":1280,"height":1000})
                 page.click("#several")
                 page.wait_for_selector(".counts strong")
